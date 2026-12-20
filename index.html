@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efeee9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Paris 22">
+<title>Paris, mon parcours</title>
+<meta name="claude:search" content="Application mobile pour une journée à Paris le 22 décembre : frise des étapes à cocher, carte 3D du quartier de l'Opéra aux Champs-Élysées, idées à proximité et infos pratiques (météo, parking, horaires). Style clair façon Apple, cartes en verre dépoli, dock en verre liquide.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+/* Clair et calme comme la maquette : fond pierre, verre blanc, un bleu profond, un vert sauge pour valider.
+   Une vue plein écran par onglet, dock en verre liquide flottant en bas. */
+:root{
+  --bg:#efeee9;
+  --ink:#121826;
+  --muted:#5f6673;
+  --line:rgba(18,24,38,.09);
+  --blue:#1e3a8a;
+  --blue-soft:#e4eaf8;
+  --sage:#6b8460;
+  --glass:rgba(255,255,255,.66);
+  --solid:rgba(250,250,247,.94);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 30px rgba(24,32,56,.10);
+  --font:-apple-system,"SF Pro Text","Geist",system-ui,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.4;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid rgba(30,58,138,.45);outline-offset:2px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow)}
+.view{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;transition:opacity .25s ease;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.view::-webkit-scrollbar{display:none}
+.view.on{opacity:1;pointer-events:auto}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.pad{padding-top:max(20px,env(safe-area-inset-top))}
+.big-t{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.k{font-size:13px;font-weight:600;color:var(--muted)}
+.sec{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin:6px 4px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;background:var(--blue);color:#fff}
+.btn.soft{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sage{background:var(--sage);color:#fff;width:100%;min-height:52px;font-size:16px;box-shadow:0 8px 18px rgba(107,132,96,.3)}
+.btn svg{width:18px;height:18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.ln{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;font-size:12.5px;font-weight:700;color:#fff;flex:none}
+.ln.w{background:var(--blue-soft);color:var(--blue)}
+.note{font-size:12.5px;color:var(--muted)}
+.card{border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--blue-soft);color:var(--blue)}
+
+/* ---------- Parcours ---------- */
+.hero{position:relative;height:310px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,24,.25) 0%,rgba(10,14,24,0) 35%,rgba(10,14,24,.6) 100%)}
+.hero .in{position:absolute;left:22px;right:22px;bottom:50px;z-index:1;color:#fff}
+.hero h1{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.hero p{font-size:17px;font-weight:500;margin-top:8px;opacity:.95}
+.hero .credit{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:1;font-size:10.5px;color:rgba(255,255,255,.8)}
+.sheet{position:relative;z-index:2;margin:-30px auto 0;max-width:560px;border-radius:30px;background:var(--solid);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -6px 24px rgba(24,32,56,.08);padding:12px 10px 16px}
+.row{display:grid;grid-template-columns:44px 14px 40px 1fr 32px;gap:10px;align-items:center;padding:11px 10px 11px 6px;border-radius:20px;width:100%;text-align:left}
+.step{position:relative}
+.rail{position:relative;height:100%;display:grid;place-items:center}
+.rail::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-14px;bottom:-14px;width:2px;background:#d9dbe0}
+.step:first-child .rail::before{top:50%}.step:last-child .rail::before{bottom:50%}
+.rail i{position:relative;width:9px;height:9px;border-radius:50%;background:#c6c9d0;box-shadow:0 0 0 3px var(--solid)}
+.t{font-size:13.5px;font-weight:600;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-weight:700;font-size:17px;color:var(--ink)}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ttl{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.22}
+.sub{font-size:13.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid #c3c7cf;display:grid;place-items:center;transition:all .2s}
+.chk svg{width:16px;height:16px;opacity:0;transform:scale(.5);transition:all .2s}
+.step.now>.row{background:var(--blue-soft)}
+.step.now .rail i{background:var(--blue)}
+.step.now .t{color:var(--blue)}
+.step.done .chk{background:var(--sage);border-color:var(--sage);color:#fff}
+.step.done .chk svg{opacity:1;transform:none}
+.step.done .rail i{background:var(--sage)}
+.step.done .ttl,.step.done .sub{opacity:.5}
+.step.skip .ttl{text-decoration:line-through;opacity:.5}
+.step.skip .chk{border-style:dashed}
+.more{display:none;margin:4px 6px 10px 64px;flex-direction:column;gap:12px}
+.step.open .more{display:flex;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ph{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:10px;bottom:10px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.facts{display:flex;flex-direction:column;gap:7px;font-size:14px}
+.facts div{display:flex;gap:10px}
+.facts b{font-weight:600;min-width:84px;color:var(--muted)}
+.legs{display:flex;flex-direction:column;gap:8px;font-size:14px;padding:12px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.legs div{display:flex;gap:8px;align-items:center}
+.alt{border-radius:16px;background:#f4f1ea;padding:10px 12px;font-size:14px}
+.alt b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a6d2f;margin-bottom:2px}
+.lnk{font-size:14px;font-weight:600;color:var(--blue)}
+.cta{padding:12px 6px 0}
+
+/* ---------- Carte ---------- */
+#v-map{padding:0;overflow:hidden}
+#map{position:absolute;inset:0;background:#ecebe6}
+.mtop{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:5;max-width:560px;margin:0 auto}
+.mhead{border-radius:26px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.mhead b{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.mhead b span{font-weight:400}
+.mhead .wx{margin-left:auto;padding-left:14px;border-left:1px solid var(--line);display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:500}
+.mhead .wx svg{width:20px;height:20px}
+.ctrls{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 76px);z-index:5;display:flex;flex-direction:column;gap:10px}
+.ctrls button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:500}
+.ctrls button svg{width:20px;height:20px}
+.ctrls .t3{font-size:13px;font-weight:700}
+.next{position:absolute;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:5;max-width:560px;margin:0 auto;border-radius:24px;padding:8px 8px 8px 10px;display:flex;align-items:center;gap:10px}
+.next .n{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.next .tx{flex:1;min-width:0}
+.next .tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next .tx span{font-size:12.5px;color:var(--muted)}
+.next .ar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff;border:1px solid var(--line)}
+.next .ar svg{width:16px;height:16px}
+.next .btn{min-height:40px;padding:0 14px;font-size:14px}
+.mk{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:700 14px/1 var(--font);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(30,58,138,.35);cursor:pointer;transition:transform .2s}
+.mk.sel{transform:scale(1.25);background:#fff;color:var(--blue);border-color:var(--blue)}
+.mk.done{background:var(--sage)}
+.st{display:flex;align-items:center;gap:5px;font:600 12px/1 var(--font);color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.st i{width:18px;height:18px;border-radius:5px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font:700 10px/1 var(--font);font-style:normal;text-shadow:none}
+.st.p i{background:var(--blue);border-color:var(--blue);color:#fff}
+.fb{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.fb.on{display:flex}
+.fb .card{max-width:420px;text-align:center;align-items:center}
+.maplibregl-ctrl-attrib{font-size:10px}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:calc(150px + env(safe-area-inset-bottom))}
+
+/* ---------- Explorer ---------- */
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;background:var(--glass);border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow)}
+.filters button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.filters button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.feat{position:relative;border-radius:30px;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;padding:10px;background:#ccc}
+.feat>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feat .gl{position:relative;width:100%;border-radius:24px;padding:16px 18px;display:flex;align-items:center;gap:12px;color:#fff;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35)}
+.feat h2{font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.feat p{font-size:14.5px;opacity:.95;margin-top:4px}
+.go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.85);color:var(--ink)}
+.go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(24,32,56,.06);min-width:0}
+.tile .im{aspect-ratio:1/1;position:relative;background:linear-gradient(145deg,#e4eaf8,#f4f1ea);display:grid;place-items:center}
+.tile .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .im svg{width:34px;height:34px;fill:none;stroke:var(--blue);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tile .bd{padding:12px 12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.tile .bd b{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.tile .bd span{font-size:13px;color:var(--muted);line-height:1.3}
+.tile .ft{display:flex;align-items:center;justify-content:space-between;padding:0 12px 12px;font-size:12px;color:var(--muted);gap:6px}
+.tile .ft a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);flex:none}
+.tile .ft a svg{width:16px;height:16px}
+
+/* ---------- Infos ---------- */
+.wxs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.wxs div{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-radius:16px;background:#fff;font-size:12.5px}
+.wxs b{font-size:18px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.todo{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 0;font-size:15px}
+.todo .chk{width:26px;height:26px;flex:none}
+.todo .chk svg{width:14px;height:14px}
+.todo.on .chk{background:var(--sage);border-color:var(--sage);color:#fff}
+.todo.on .chk svg{opacity:1;transform:none}
+.todo.on span:last-child{color:var(--muted);text-decoration:line-through}
+
+/* ---------- Dock en verre liquide (repris du planning) ---------- */
+.dock{position:fixed;z-index:50;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;border-radius:32px;
+  background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05);backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
+  border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 10px 32px rgba(24,32,56,.18);
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:visible}
+.dock button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:11px;font-weight:600;color:#394150;border-radius:26px;white-space:nowrap}
+.dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ind{position:absolute;left:0;top:0;z-index:2;overflow:hidden;isolation:isolate;pointer-events:none;opacity:0;border-radius:999px;--p:0;
+  background:rgb(calc(30 + var(--p)*225) calc(58 + var(--p)*197) calc(138 + var(--p)*117) / calc(1 - var(--p)*.62));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / calc(var(--p)*.7)),inset 0 7px 9px -6px rgb(0 0 0 / calc(var(--p)*.18)),inset 0 -7px 9px -6px rgb(0 0 0 / calc(var(--p)*.18)),0 8px 20px rgb(30 58 138 / calc(.28 - var(--p)*.1));
+  -webkit-mask-image:-webkit-radial-gradient(#fff,#000)}
+.loupe{position:absolute;left:0;top:0;color:rgb(calc(255 - var(--p)*225) calc(255 - var(--p)*197) calc(255 - var(--p)*117))}
+.cp{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;white-space:nowrap;line-height:normal}
+.iris{position:absolute;inset:0;border-radius:inherit;padding:3px;opacity:var(--p);filter:blur(.6px);mix-blend-mode:screen;
+  background:conic-gradient(from 200deg,transparent 0 8%,#ff7a59 13%,#ffe27a 17%,#7dffc4 20%,#6fb8ff 24%,transparent 31% 56%,#6fb8ff 63%,#b58cff 67%,#ff7a59 71%,#ffe27a 74%,transparent 81%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-transparency:reduce){.glass,.dock{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<section class="view on" id="v-plan" aria-label="Parcours"></section>
+<section class="view" id="v-map" aria-label="Carte">
+  <div id="map"></div>
+  <div class="fb" id="fb"><div class="card glass"><b style="font-size:18px">La carte 3D s'ouvre dans l'appli</b><p class="note">Ici, la page ne peut pas charger les fonds de carte. Ouvre la version installable : même parcours, carte 3D comprise.</p><a class="btn" href="https://yous736.github.io/paris-22/" target="_blank" rel="noopener">Ouvrir l'appli</a></div></div>
+  <div class="mtop"><div class="mhead glass"><b>Paris, <span>demain</span></b><span class="wx" id="mwx"></span></div></div>
+  <div class="ctrls">
+    <button class="glass" id="zin" aria-label="Zoom avant">+</button>
+    <button class="glass" id="zout" aria-label="Zoom arrière">&minus;</button>
+    <button class="glass t3" id="tilt" aria-label="Basculer 2D ou 3D">2D</button>
+    <button class="glass" id="all" aria-label="Voir tout le parcours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div class="next glass" id="next"></div>
+</section>
+<section class="view" id="v-explore" aria-label="Explorer"></section>
+<section class="view" id="v-info" aria-label="Infos pratiques"></section>
+
+<nav class="dock" id="dock" aria-label="Sections">
+  <button data-d="plan" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6"/></svg>Parcours</button>
+  <button data-d="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Carte</button>
+  <button data-d="explore"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Explorer</button>
+  <button data-d="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></svg>Infos</button>
+  <span class="ind" aria-hidden="true"></span>
+</nav>
+
+<script>
+const APP_URL = "https://yous736.github.io/paris-22/";
+const WX = {"hours":[{"h":0,"t":8,"p":60,"pr":0,"c":3},{"h":1,"t":8,"p":35,"pr":0,"c":3},{"h":2,"t":8,"p":33,"pr":0,"c":3},{"h":3,"t":8,"p":23,"pr":0,"c":3},{"h":4,"t":8,"p":23,"pr":0,"c":80},{"h":5,"t":7,"p":15,"pr":0,"c":3},{"h":6,"t":7,"p":3,"pr":0,"c":3},{"h":7,"t":6,"p":0,"pr":0,"c":2},{"h":8,"t":6,"p":3,"pr":0,"c":3},{"h":9,"t":6,"p":5,"pr":0,"c":3},{"h":10,"t":6,"p":8,"pr":0,"c":3},{"h":11,"t":7,"p":5,"pr":0,"c":3},{"h":12,"t":7,"p":3,"pr":0,"c":3},{"h":13,"t":8,"p":0,"pr":0,"c":3},{"h":14,"t":9,"p":3,"pr":0,"c":3},{"h":15,"t":9,"p":8,"pr":0,"c":3},{"h":16,"t":9,"p":8,"pr":0,"c":2},{"h":17,"t":8,"p":0,"pr":0,"c":1},{"h":18,"t":8,"p":0,"pr":0,"c":1},{"h":19,"t":7,"p":0,"pr":0,"c":1},{"h":20,"t":6,"p":0,"pr":0,"c":2},{"h":21,"t":6,"p":0,"pr":0,"c":0},{"h":22,"t":5,"p":0,"pr":0,"c":1},{"h":23,"t":5,"p":0,"pr":0,"c":2}],"sunset":"16h56","fetched":"21/12/2026"};
+
+/* ---------- Lieux (coordonnées OpenStreetMap / Nominatim) ---------- */
+const L = {
+  parking: [48.8757471, 2.3212794], staug: [48.874471, 2.321792], cda: [48.873044, 2.333213],
+  fioko: [48.8751227, 2.3322540], gl: [48.8736459, 2.3321271], butcher: [48.8711168, 2.3269180],
+  madeleine: [48.8704096, 2.3265686], concorde: [48.8662052, 2.3223767], rond: [48.8695713, 2.3085932],
+  fdr: [48.8690339, 2.3099266], dior: [48.866693, 2.306120], fran: [48.865536, 2.309053],
+  arc: [48.8737791, 2.2950372], choiseul: [48.8675427, 2.3353219], vendome: [48.8674634, 2.3294281],
+  tuileries: [48.8635662, 2.3269552], elysee: [48.870374, 2.316069], georgev: [48.872076, 2.300421]
+};
+L.marche = [(L.concorde[0] + L.rond[0]) / 2, (L.concorde[1] + L.rond[1]) / 2];
+
+const hav = (a, b) => { const R = 6371000, d = Math.PI / 180, x = (b[0] - a[0]) * d, y = (b[1] - a[1]) * d;
+  const h = Math.sin(x / 2) ** 2 + Math.cos(a[0] * d) * Math.cos(b[0] * d) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const pathLen = p => p.slice(1).reduce((s, q, i) => s + hav(p[i], q), 0);
+const walkMin = p => Math.max(1, Math.round(pathLen(p) * 1.3 / 78));
+const fmt = m => m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km";
+const gmaps = (a, b, m) => `https://www.google.com/maps/dir/?api=1${a ? `&origin=${a[0]},${a[1]}` : ""}&destination=${b[0]},${b[1]}&travelmode=${m}`;
+const aplans = (a, b, f) => `https://maps.apple.com/?${a ? `saddr=${a[0]},${a[1]}&` : ""}daddr=${b[0]},${b[1]}&dirflg=${f}`;
+const LINE = { "9": "#b6bd00", "8": "#e19bdf", "12": "#007852" };
+const ln = k => `<span class="ln" style="background:${LINE[k]};color:${k === "12" ? "#fff" : "#111"}">${k}</span>`;
+const SV = {
+  car: '<svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3zM7 16v2M17 16v2M5 11h14"/></svg>',
+  bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  fork: '<svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>',
+  tree: '<svg viewBox="0 0 24 24"><path d="M12 3 6 12h3l-3 5h12l-3-5h3zM12 17v4"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+  metro: '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 17l-2 4M15 17l2 4M9 14h.01M15 14h.01"/></svg>',
+  umb: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 0 4 0"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 16-7-7 16-2-7z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  nextI: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>'
+};
+
+/* Segments de trajet : w = à pied (tracé à vol d'oiseau), m = métro */
+const STOPS = [
+  { id: "depart", t: "13h30", ico: SV.car, name: "Départ de Serris", sub: "En voiture jusqu'au parking Saint-Augustin",
+    facts: [["Destination", "18 rue de Laborde, Paris 8e"], ["Durée", "Selon le trafic : regarde Waze ou Google Maps au départ"]],
+    nav: { g: gmaps(null, L.parking, "driving"), a: aplans(null, L.parking, "d") } },
+  { id: "parking", n: "P", t: "14h30", ico: "P", ll: L.parking, name: "Parking Saint-Augustin Bergson", sub: "Saemes · 1,25 € le quart d'heure",
+    facts: [["Adresse", "Face au 18 rue de Laborde, 8e"], ["Tarif", "5 € l'heure, 15 € les 3 h, 45 € les 24 h (grille Saemes 2026)"], ["Pour toi", "Environ 31 € si tu ressors vers 20h45"], ["Accès", "Ouvert 24h/24, hauteur max 1,90 m, 777 places"]],
+    alt: ["Parking plein", "Indigo Haussmann Printemps, entrée voiture 2 rue Charras (environ 41-42 € les 24 h en ligne)."],
+    nav: { g: gmaps(null, L.parking, "driving"), a: aplans(null, L.parking, "d") } },
+  { id: "fioko", n: 1, t: "14h50", ico: SV.bag, ll: L.fioko, name: "Smiski chez Fioko.shop", sub: "43 rue de la Chaussée d'Antin · 40 min",
+    segs: [{ k: "w", p: [L.parking, L.staug], l: "Parking → métro Saint-Augustin" }, { k: "m", lines: ["9"], p: [L.staug, L.cda], l: "Saint-Augustin → Chaussée d'Antin, 2 stations" }, { k: "w", p: [L.cda, L.fioko], l: "Station → Fioko" }],
+    facts: [["Horaires", "Mardi 12h à 19h"], ["Téléphone", "06 25 45 70 37"]],
+    alt: ["Rupture de stock", "Fioko passage Choiseul (20 passage Choiseul, 2e), même enseigne."] },
+  { id: "gl", n: 2, t: "15h35", ico: SV.bag, ll: L.gl, photo: "gl", cap: "Vue depuis le toit des Galeries", name: "Jellycat aux Galeries Lafayette", sub: "5e étage, 40 bd Haussmann · 1h15",
+    segs: [{ k: "w", p: [L.fioko, L.gl], l: "Fioko → Galeries Lafayette" }],
+    facts: [["Horaires", "10h à 20h30 (relevé 2024, à revérifier)"], ["Jellycat", "5e étage, entrée libre"], ["Astuce", "Réserve 10 min gratuites ou prends la file virtuelle du jour, sur place"]],
+    alt: ["File trop longue", "Prends ta place dans la file virtuelle et va voir le sapin sous la coupole en attendant."] },
+  { id: "butcher", n: 3, t: "17h00", ico: SV.fork, ll: L.butcher, name: "Dîner chez Le Butcher", sub: "Burger halal, 15 rue Godot de Mauroy · 1h",
+    segs: [{ k: "w", p: [L.gl, L.butcher], l: "Galeries → Le Butcher" }],
+    facts: [["Halal", "Affiché 100 % halal : appelle pour confirmer"], ["Avis", "4,3/5 sur plus de 1 400 avis"], ["Pourquoi 17h", "Petite salle : en y allant tôt, moins d'attente"], ["Horaires", "Non vérifiés, regarde Google Maps"]],
+    alt: ["Plan B", "Disco Burgers, 26 rue de Douai (9,4/10 TheFork, ~17 €) ou Chez Cléopâtre, 46 rue Condorcet."] },
+  { id: "marche", n: 4, t: "18h10", ico: SV.tree, ll: L.marche, photo: "marche", cap: "Marché de Noël des Champs-Élysées", name: "Marché de Noël des Champs-Élysées", sub: "Jardins, de Concorde au rond-point · 1h",
+    segs: [{ k: "w", p: [L.butcher, L.madeleine], l: "Le Butcher → métro Madeleine" }, { k: "m", lines: ["8", "12"], p: [L.madeleine, L.concorde], l: "Madeleine → Concorde, 1 station" }, { k: "w", p: [L.concorde, L.marche], l: "Concorde → marché" }],
+    facts: [["Horaires", "Mardi 10h à 22h, jusqu'au 4 janvier"], ["Entrée", "Gratuite, environ 200 chalets"], ["Sur place", "Carrousel, patinoire payante"]],
+    alt: ["Trop de monde", "Marché des Tuileries juste à côté, avec la grande roue."] },
+  { id: "champs", n: 5, t: "19h15", ico: SV.spark, ll: L.rond, photo: "champs", cap: "Les Champs-Élysées illuminés", name: "Les Champs-Élysées illuminés", sub: "400 platanes lumineux · 20 min",
+    segs: [{ k: "w", p: [L.marche, L.rond], l: "Marché → rond-point" }],
+    facts: [["Allumés", "Chaque soir de 17h à minuit"], ["À ne pas rater", "Les arbres scintillent 5 min à chaque heure pile : sois sur l'avenue à 20h"], ["Jusqu'au", "3 ou 4 janvier selon les sources"]] },
+  { id: "montaigne", n: 6, t: "19h40", ico: SV.star, ll: L.dior, name: "Avenue Montaigne et rue François Ier", sub: "Triangle d'or illuminé · 40 min",
+    segs: [{ k: "w", p: [L.rond, L.dior, L.fran, L.fdr], l: "Boucle Montaigne → François Ier → métro" }],
+    facts: [["Avenue Montaigne", "110 arbres aux branches scintillantes"], ["30 avenue Montaigne", "Façade Dior couverte d'étoiles"], ["Rue François Ier", "30 sapins illuminés"], ["Dates", "Du 19 novembre au 10 janvier"]],
+    alt: ["Encore de l'énergie", "Remonte les Champs jusqu'à l'Arc de Triomphe (environ 1,2 km), métro George V au retour."] },
+  { id: "retour", n: "R", t: "20h30", ico: SV.metro, ll: L.staug, name: "Retour à la voiture", sub: "Métro 9 jusqu'à Saint-Augustin",
+    segs: [{ k: "m", lines: ["9"], p: [L.fdr, L.staug], l: "Franklin D. Roosevelt → Saint-Augustin, 3 stations" }, { k: "w", p: [L.staug, L.parking], l: "Station → parking" }],
+    facts: [["Voiture", "Vers 20h45, environ 31 € de parking"]] }
+];
+const SPOTS = [
+  { id: "choiseul", cat: "abri", name: "Passage Choiseul", sub: "Passage couvert du 2e, avec la première boutique Fioko", ll: L.choiseul, photo: "choiseul", feat: ["À l'abri de la pluie", "Le passage couvert où tout a commencé pour Fioko"] },
+  { id: "arc", cat: "lumieres", name: "Arc de Triomphe", sub: "En haut des Champs illuminés", ll: L.arc, photo: "arc" },
+  { id: "tuileries", cat: "lumieres", name: "Tuileries", sub: "Marché de Noël et grande roue, jusqu'au 3 janvier", ll: L.tuileries, photo: "tuileries" },
+  { id: "faubourg", cat: "lumieres", name: "Faubourg Saint-Honoré", sub: "Rue illuminée depuis le 15 novembre", ll: L.elysee, ico: SV.spark },
+  { id: "vendome", cat: "lumieres", name: "Place Vendôme", sub: "8 sapins géants autour de la colonne", ll: L.vendome, ico: SV.tree },
+  { id: "disco", cat: "manger", name: "Disco Burgers", sub: "26 rue de Douai · 9,4/10 TheFork · halal", ico: SV.fork, q: "Disco Burgers 26 rue de Douai Paris" },
+  { id: "cleo", cat: "manger", name: "Chez Cléopâtre", sub: "46 rue Condorcet · kebab, burgers · 4,8/5", ico: SV.fork, q: "Chez Cleopatre 46 rue Condorcet Paris" },
+  { id: "butcher", cat: "manger", name: "Le Butcher", sub: "Le choix du jour · halal affiché", ll: L.butcher, ico: SV.fork }
+];
+const CATS = [["all", "Tout", ""], ["manger", "Manger", SV.fork], ["abri", "À l'abri", SV.umb], ["lumieres", "Lumières", SV.spark]];
+
+/* ---------- État ---------- */
+let S = { done: {}, skip: {}, todo: {}, open: null, cat: "all", sel: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem("paris22v2") || "{}"), { cat: "all", sel: null }); } catch (e) {}
+const save = () => { try { localStorage.setItem("paris22v2", JSON.stringify({ done: S.done, skip: S.skip, todo: S.todo, open: S.open })); } catch (e) {} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cur = () => STOPS.find(s => !S.done[s.id] && !S.skip[s.id]);
+const wxCode = c => c === 0 ? "Dégagé" : c === 1 ? "Peu nuageux" : c === 2 ? "Éclaircies" : c === 3 ? "Couvert" : c >= 80 ? "Averses" : c >= 61 ? "Pluie" : "Variable";
+const segRow = s => s.k === "w" ? `<div><span class="ln w">à pied</span><span>${esc(s.l)} · ${walkMin(s.p)} min</span></div>` : `<div>${s.lines.map(ln).join("")}<span>${esc(s.l)}</span></div>`;
+const legNav = st => { if (st.nav) return st.nav; if (!st.segs) return null; const a = st.segs[0].p[0], b = st.segs[st.segs.length - 1].p.slice(-1)[0], tr = st.segs.some(s => s.k === "m"); return { g: gmaps(a, b, tr ? "transit" : "walking"), a: aplans(a, b, tr ? "r" : "w") }; };
+
+/* ---------- Parcours ---------- */
+function renderPlan() {
+  const c = cur(), w = WX.hours.find(x => x.h === 15), rain = Math.max(...WX.hours.filter(x => x.h >= 13 && x.h <= 22).map(x => x.pr));
+  let h = `<div class="hero"><img src="img/hero.jpg" alt="Les arbres illuminés des Champs-Élysées"><span class="credit">Photo Wikimedia Commons</span><div class="in"><h1>Ma journée</h1><p>14h30 – 20h45 · ${w.t}° · ${rain === 0 ? "pas de pluie prévue" : "pluie possible"}</p></div></div><div class="sheet">`;
+  STOPS.forEach(st => {
+    const cls = [S.done[st.id] ? "done" : "", S.skip[st.id] ? "skip" : "", c && c.id === st.id ? "now" : "", S.open === st.id ? "open" : ""].join(" ");
+    const nv = legNav(st);
+    h += `<div class="step ${cls}" id="s-${st.id}">
+      <div class="row" role="button" tabindex="0" data-open="${st.id}" aria-expanded="${S.open === st.id}"><span class="t">${st.t}</span><span class="rail"><i></i></span><span class="ico">${st.ico}</span><span><span class="ttl">${esc(st.name)}</span><span class="sub" style="display:block">${esc(st.sub)}</span></span><span class="chk" role="checkbox" tabindex="0" aria-checked="${!!S.done[st.id]}" aria-label="Marquer comme fait" data-done="${st.id}">${SV.check}</span></div>
+      <div class="more">
+        ${st.photo ? `<div class="ph"><img src="img/${st.photo}.jpg" alt="${esc(st.cap)}" loading="lazy"><span>${esc(st.cap)}</span></div>` : ""}
+        ${st.segs ? `<div class="legs">${st.segs.map(segRow).join("")}</div>` : ""}
+        <div class="facts">${st.facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>
+        ${nv ? `<div class="btns"><a class="btn" href="${nv.g}" target="_blank" rel="noopener">${SV.nav}Google Maps</a><a class="btn soft" href="${nv.a}" target="_blank" rel="noopener">Plans</a></div>` : ""}
+        ${st.alt ? `<div class="alt"><b>${esc(st.alt[0])}</b>${esc(st.alt[1])}</div>` : ""}
+        <div class="btns">${st.ll ? `<button class="lnk" data-map="${st.id}">Voir sur la carte</button>` : ""}<button class="lnk" data-skip="${st.id}" style="margin-left:auto;color:var(--muted)">${S.skip[st.id] ? "Remettre l'étape" : "Passer l'étape"}</button></div>
+      </div></div>`;
+  });
+  h += `${c ? `<div class="cta"><button class="btn sage" data-done="${c.id}">${SV.check}Marquer comme terminée</button></div>` : `<p class="note" style="text-align:center;padding:14px">Journée terminée, bon retour !</p>`}</div>
+  <div class="wrap" style="margin-top:12px"><p class="note">Durées à pied estimées à vol d'oiseau. Le tracé exact des rues s'ouvre dans Google Maps ou Plans.</p></div>`;
+  const v = $("#v-plan"), y = v.scrollTop; v.innerHTML = h; v.scrollTop = y;
+}
+
+/* ---------- Carte 3D (MapLibre + OpenFreeMap) ---------- */
+let map = null, mapOK = false, markers = {}, selIdx = 0;
+const MAPSTOPS = STOPS.filter(s => s.ll);
+function routeGeo() {
+  const f = [];
+  STOPS.forEach(st => (st.segs || []).forEach(s => f.push({ type: "Feature", properties: { k: s.k, c: s.k === "m" ? LINE[s.lines[0]] : "#1e3a8a" }, geometry: { type: "LineString", coordinates: s.p.map(q => [q[1], q[0]]) } })));
+  return { type: "FeatureCollection", features: f };
+}
+function initMap() {
+  if (map) { map.resize(); return; }
+  if (!window.maplibregl) return fallback();
+  const t = setTimeout(() => { if (!mapOK) fallback(); }, 9000);
+  map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [2.316, 48.8705], zoom: 13.7, pitch: 55, bearing: -22, antialias: true, attributionControl: { compact: true } });
+  map.on("error", () => { if (!mapOK) { clearTimeout(t); fallback(); } });
+  map.on("load", () => {
+    mapOK = true; clearTimeout(t);
+    const lay = map.getStyle().layers, firstSym = (lay.find(l => l.type === "symbol") || {}).id;
+    try {
+      map.addLayer({ id: "b3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13,
+        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 12], 0, "#e7e5df", 30, "#f1efea", 60, "#faf9f6"],
+          "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 13, 0, 14.3, ["coalesce", ["get", "render_height"], 12]],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .92, "fill-extrusion-vertical-gradient": true } }, firstSym);
+    } catch (e) {}
+    map.addSource("route", { type: "geojson", data: routeGeo() });
+    map.addLayer({ id: "r-case", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 8 } });
+    map.addLayer({ id: "r-walk", type: "line", source: "route", filter: ["==", ["get", "k"], "w"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#1e3a8a", "line-width": 4, "line-dasharray": [0.2, 1.8] } });
+    map.addLayer({ id: "r-metro", type: "line", source: "route", filter: ["==", ["get", "k"], "m"], layout: { "line-cap": "round" }, paint: { "line-color": ["get", "c"], "line-width": 5 } });
+    [[L.staug, "Saint-Augustin"], [L.cda, "Chaussée d'Antin"], [L.madeleine, "Madeleine"], [L.concorde, "Concorde"], [L.fdr, "F. D. Roosevelt"]].forEach(([ll, n]) => {
+      const el = document.createElement("div"); el.className = "st"; el.innerHTML = `<i>M</i>${esc(n)}`;
+      new maplibregl.Marker({ element: el, anchor: "left", offset: [-9, 0] }).setLngLat([ll[1], ll[0]]).addTo(map);
+    });
+    MAPSTOPS.forEach((st, i) => {
+      if (st.id === "retour") return;
+      const el = document.createElement("button"); el.className = "mk"; el.textContent = st.n; el.setAttribute("aria-label", st.name);
+      el.addEventListener("click", e => { e.stopPropagation(); select(i, true); });
+      markers[st.id] = el; new maplibregl.Marker({ element: el }).setLngLat([st.ll[1], st.ll[0]]).addTo(map);
+    });
+    paintMarkers(); fitAll(false);
+  });
+}
+function fallback() { $("#fb").classList.add("on"); }
+function fitAll(anim) {
+  if (!mapOK) return; const b = new maplibregl.LngLatBounds();
+  MAPSTOPS.forEach(s => b.extend([s.ll[1], s.ll[0]]));
+  map.fitBounds(b, { padding: { top: 110, bottom: 170, left: 40, right: 80 }, pitch: map.getPitch(), bearing: map.getBearing(), duration: anim ? 1200 : 0 });
+}
+function paintMarkers() { MAPSTOPS.forEach((s, i) => { const el = markers[s.id]; if (!el) return; el.classList.toggle("sel", i === selIdx); el.classList.toggle("done", !!S.done[s.id]); }); }
+function select(i, fly) {
+  selIdx = (i + MAPSTOPS.length) % MAPSTOPS.length; renderNext(); paintMarkers();
+  const st = MAPSTOPS[selIdx];
+  if (fly && mapOK) map.flyTo({ center: [st.ll[1], st.ll[0]], zoom: 16.2, pitch: 60, bearing: map.getBearing(), duration: 1500, padding: { top: 60, bottom: 150 }, essential: true });
+}
+function renderNext() {
+  const st = MAPSTOPS[selIdx], nv = legNav(st);
+  $("#next").innerHTML = `<button class="ar" data-step="-1" aria-label="Étape précédente">${SV.prev}</button><span class="n">${st.n}</span><span class="tx"><b>${esc(st.name)}</b><span>${st.t} · ${esc(st.sub.split(" · ")[0])}</span></span>${nv ? `<a class="btn" href="${nv.g}" target="_blank" rel="noopener">Y aller</a>` : ""}<button class="ar" data-step="1" aria-label="Étape suivante">${SV.nextI}</button>`;
+}
+
+/* ---------- Explorer ---------- */
+function nearest(ll) { let b = null; STOPS.filter(s => typeof s.n === "number").forEach(s => { const d = hav(ll, s.ll); if (!b || d < b.d) b = { s, d }; }); return b; }
+function renderExplore() {
+  const list = SPOTS.filter(s => S.cat === "all" || s.cat === S.cat), feat = list.find(s => s.feat), rest = list.filter(s => s !== feat);
+  let h = `<div class="wrap pad"><h1 class="big-t">À proximité</h1><div class="filters">${CATS.map(([id, l, ic]) => `<button data-cat="${id}" aria-pressed="${S.cat === id}">${ic}${l}</button>`).join("")}</div>`;
+  if (feat) h += `<a class="feat" href="${gmaps(null, feat.ll, "transit")}" target="_blank" rel="noopener"><img src="img/${feat.photo}.jpg" alt="${esc(feat.name)}"><div class="gl"><div style="flex:1"><h2>${esc(feat.feat[0])}</h2><p>${esc(feat.feat[1])}</p></div><span class="go">${SV.arrow}</span></div></a>`;
+  h += `<div class="grid">${rest.map(s => {
+    const nr = s.ll ? nearest(s.ll) : null, href = s.ll ? gmaps(null, s.ll, "transit") : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}`;
+    return `<article class="tile"><div class="im">${s.photo ? `<img src="img/${s.photo}.jpg" alt="${esc(s.name)}" loading="lazy">` : s.ico}</div><div class="bd"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></div><div class="ft"><span>${nr ? `${fmt(nr.d)} de l'étape ${nr.s.n}` : "Hors parcours"}</span><a href="${href}" target="_blank" rel="noopener" aria-label="Itinéraire vers ${esc(s.name)}">${SV.nav}</a></div></article>`;
+  }).join("")}</div><p class="note">Avis : TheFork et annuaires. Le halal est à confirmer par téléphone. Photos : Wikimedia Commons.</p></div>`;
+  $("#v-explore").innerHTML = h;
+}
+
+/* ---------- Infos ---------- */
+function renderInfo() {
+  const pick = [15, 17, 19, 20, 21].map(x => WX.hours.find(y => y.h === x)), rain = Math.max(...WX.hours.filter(x => x.h >= 13 && x.h <= 22).map(x => x.pr));
+  $("#v-info").innerHTML = `<div class="wrap pad"><h1 class="big-t">Infos pratiques</h1>
+  <article class="card glass"><span class="k">Météo, mardi 22 décembre</span><div class="wxs">${pick.map(x => `<div><span class="note">${x.h}h</span><b>${x.t}°</b><span>${x.p} %</span><span class="note" style="font-size:11px">${wxCode(x.c)}</span></div>`).join("")}</div>
+  <p style="font-size:14px">${rain === 0 ? "Pas de pluie prévue" : rain + " mm de pluie prévus"} entre 13h et 22h. Nuit à ${WX.sunset}.</p><p class="note">Prévision Open-Meteo du ${WX.fetched}, à revérifier le matin.</p></article>
+  <article class="card glass"><span class="k">Parking</span><b style="font-size:18px">Saemes Saint-Augustin Bergson</b>
+  <table><tr><td>Adresse</td><td>18 rue de Laborde, 8e</td></tr><tr><td>Quart d'heure</td><td>1,25 €</td></tr><tr><td>3 heures</td><td>15 €</td></tr><tr><td>24 heures</td><td>45 €</td></tr><tr><td>Ta journée (14h30-20h45)</td><td>≈ 31 €</td></tr></table>
+  <p class="note">Grille officielle Saemes 2026. Pourquoi lui : ligne 9 directe vers les Galeries (2 stations) et les Champs-Élysées (3 stations), et moins cher que les parkings du boulevard (environ 41-44 € la journée).</p>
+  <div class="btns"><a class="btn" href="${gmaps(null, L.parking, "driving")}" target="_blank" rel="noopener">${SV.nav}Itinéraire voiture</a></div></article>
+  <article class="card glass"><span class="k">Horaires du mardi</span><table>
+  <tr><td>Fioko.shop Chaussée d'Antin</td><td>12h – 19h</td></tr><tr><td>Galeries Lafayette</td><td>10h – 20h30*</td></tr><tr><td>Marché de Noël</td><td>10h – 22h</td></tr><tr><td>Illuminations des Champs</td><td>17h – minuit</td></tr><tr><td>Le Butcher</td><td>à vérifier</td></tr></table><p class="note">*Relevé 2024. Horaires de sites tiers, à revérifier la veille.</p></article>
+  <article class="card glass"><span class="k">Métro</span><div class="legs" style="border:0;padding:0;background:none">
+  <div>${ln("9")}<span>Saint-Augustin → Chaussée d'Antin, 2 stations</span></div><div>${ln("8")}${ln("12")}<span>Madeleine → Concorde, 1 station</span></div><div>${ln("9")}<span>F. D. Roosevelt → Saint-Augustin, 3 stations</span></div></div>
+  <p class="note">4 trajets en métro : prends des tickets dans l'appli Île-de-France Mobilités ou au guichet.</p></article>
+  <article class="card glass"><span class="k">Avant de partir</span>
+  ${[["t1", "Regarder la météo du matin"], ["t2", "Appeler Le Butcher (halal, horaires)"], ["t3", "Acheter les tickets de métro"], ["t4", "Charger le téléphone"], ["t5", "Vérifier les horaires de Fioko et des Galeries"]].map(([id, l]) => `<button class="todo ${S.todo[id] ? "on" : ""}" data-todo="${id}"><span class="chk">${SV.check}</span><span>${l}</span></button>`).join("")}</article>
+  <article class="card glass"><span class="k">Installer sur l'iPhone</span><p style="font-size:14px">Ouvre l'appli dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</p><a class="lnk" href="${APP_URL}" target="_blank" rel="noopener">${esc(APP_URL.replace("https://", ""))}</a></article>
+  <p class="note">Fond de carte © OpenStreetMap, OpenFreeMap. Photos Wikimedia Commons.</p></div>`;
+}
+
+/* ---------- Navigation et dock en verre liquide ---------- */
+let tab = "plan";
+function go(t) {
+  tab = t;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + t));
+  document.querySelectorAll("#dock [data-d]").forEach(b => { if (b.dataset.d === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (window.dockPlace) window.dockPlace($(`#dock [data-d="${t}"]`));
+  if (t === "map") { requestAnimationFrame(() => { initMap(); const c = cur(), i = MAPSTOPS.findIndex(s => c && s.id === c.id); if (i >= 0 && !S.sel) selIdx = i; renderNext(); paintMarkers(); }); }
+}
+(function () {
+  const dock = $("#dock"), ind = dock.querySelector(".ind");
+  ind.innerHTML = '<span class="loupe"></span><span class="iris"></span>';
+  const loupe = ind.firstChild, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let hold = false, act = null, skipClick = false, x = null, vx = 0, target = 0, p = 0, vp = 0, raf = 0, t0 = 0;
+  const btns = () => [...dock.querySelectorAll("[data-d]")];
+  const under = cx => btns().find(b => { const r = b.getBoundingClientRect(); return cx >= r.left - 2 && cx <= r.right + 2; }) || null;
+  const mid = b => b.offsetLeft + b.offsetWidth / 2;
+  const copy = () => { loupe.innerHTML = btns().map(b => `<span class="cp" style="left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px">${b.innerHTML}</span>`).join(""); };
+  function draw() {
+    const bs = btns(), w = bs[0].offsetWidth, h = bs[0].offsetHeight, q = Math.max(0, p);
+    const bw = w * (1 + .38 * q) + Math.min(22, Math.abs(vx) * .016), bh = h + 22 * q, l = x - bw / 2, t = bs[0].offsetTop + h / 2 - bh / 2, m = 1 + .17 * q;
+    ind.style.width = bw + "px"; ind.style.height = bh + "px"; ind.style.transform = `translate(${l}px,${t}px)`; ind.style.setProperty("--p", Math.min(1, q).toFixed(3));
+    loupe.style.width = dock.clientWidth + "px"; loupe.style.height = dock.clientHeight + "px"; loupe.style.transformOrigin = `${x}px ${t + bh / 2}px`;
+    loupe.style.transform = `translate(${-l}px,${-t}px) scale(${m})`;
+  }
+  function step(tm) {
+    const dt = Math.max(0, Math.min(.032, (tm - t0) / 1000)); t0 = tm;
+    const k = hold ? 520 : 300, c = hold ? 38 : 27; vx += (k * (target - x) - c * vx) * dt; x += vx * dt;
+    const aim = hold || Math.abs(target - x) > 10 ? 1 : 0; vp += (420 * (aim - p) - 28 * vp) * dt; p += vp * dt;
+    if (!hold && Math.abs(target - x) < .3 && Math.abs(vx) < 4 && Math.abs(p) < .004 && Math.abs(vp) < .05) { x = target; vx = p = vp = 0; draw(); raf = 0; return; }
+    draw(); raf = requestAnimationFrame(step);
+  }
+  const run = () => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(step); } };
+  function place(b, now) { if (!b || !b.offsetWidth) return; copy(); ind.style.opacity = "1"; target = mid(b); if (x === null || now || calm) { x = target; vx = p = vp = 0; draw(); } else run(); }
+  function follow(cx) { const bs = btns(), r = dock.getBoundingClientRect(); target = Math.max(mid(bs[0]), Math.min(mid(bs[bs.length - 1]), cx - r.left - dock.clientLeft)); if (x === null) x = target; ind.style.opacity = "1"; if (calm) { x = target; draw(); } else run(); }
+  window.dockPlace = b => { const same = b === act; act = b; if (!hold) place(b, same && !raf); };
+  dock.addEventListener("pointerdown", e => { if (e.button > 0) return; hold = true; try { dock.setPointerCapture(e.pointerId); } catch (er) {} copy(); follow(e.clientX); });
+  dock.addEventListener("pointermove", e => { if (hold) follow(e.clientX); });
+  function end(e, goTo) { if (!hold) return; hold = false; const b = goTo ? under(e.clientX) : null; if (b) { skipClick = true; setTimeout(() => skipClick = false, 400); act = b; place(b); go(b.dataset.d); } else place(act); }
+  dock.addEventListener("pointerup", e => end(e, true));
+  dock.addEventListener("pointercancel", e => end(e, false));
+  dock.addEventListener("contextmenu", e => e.preventDefault());
+  dock.addEventListener("click", e => { if (skipClick) return; const b = e.target.closest("[data-d]"); if (b) go(b.dataset.d); });
+  addEventListener("resize", () => place(act, true));
+  requestAnimationFrame(() => window.dockPlace(dock.querySelector('[data-d="plan"]')));
+})();
+
+document.addEventListener("click", e => {
+  const t = e.target; let el;
+  if ((el = t.closest("[data-done]"))) { e.stopPropagation(); const id = el.dataset.done; S.done[id] = !S.done[id]; if (S.done[id]) { delete S.skip[id]; if (S.open === id) S.open = null; } save(); renderPlan(); paintMarkers(); return; }
+  if ((el = t.closest("[data-skip]"))) { const id = el.dataset.skip; S.skip[id] = !S.skip[id]; if (S.skip[id]) delete S.done[id]; save(); renderPlan(); return; }
+  if ((el = t.closest("[data-open]"))) { const id = el.dataset.open; S.open = S.open === id ? null : id; save(); renderPlan(); if (S.open) $("#s-" + id).scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+  if ((el = t.closest("[data-map]"))) { const i = MAPSTOPS.findIndex(s => s.id === el.dataset.map); S.sel = true; go("map"); setTimeout(() => select(i, true), 400); return; }
+  if ((el = t.closest("[data-step]"))) { S.sel = true; select(selIdx + +el.dataset.step, true); return; }
+  if ((el = t.closest("[data-cat]"))) { S.cat = el.dataset.cat; renderExplore(); return; }
+  if ((el = t.closest("[data-todo]"))) { const id = el.dataset.todo; S.todo[id] = !S.todo[id]; save(); renderInfo(); return; }
+  if (t.closest("#zin") && mapOK) return map.zoomIn();
+  if (t.closest("#zout") && mapOK) return map.zoomOut();
+  if (t.closest("#all")) return fitAll(true);
+  if ((el = t.closest("#tilt")) && mapOK) { const flat = map.getPitch() > 10; map.easeTo({ pitch: flat ? 0 : 58, bearing: flat ? 0 : -22, duration: 900 }); el.textContent = flat ? "3D" : "2D"; }
+});
+document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest("[data-open],[data-done]"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); el.click(); } });
+const w17 = WX.hours.find(x => x.h === 17); $("#mwx").innerHTML = `${SV.cloud}${wxCode(w17.c)} ${w17.t}°`;
+renderPlan(); renderExplore(); renderInfo();
+if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
