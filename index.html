@@ -486,7 +486,7 @@ function go(t) {
   dock.addEventListener("contextmenu", e => e.preventDefault());
   dock.addEventListener("click", e => { if (skipClick) return; const b = e.target.closest("[data-d]"); if (b) go(b.dataset.d); });
   addEventListener("resize", () => place(act, true));
-  requestAnimationFrame(() => window.dockPlace(dock.querySelector('[data-d="plan"]')));
+  requestAnimationFrame(() => window.dockPlace(dock.querySelector(`[data-d="${tab}"]`)));
 })();
 
 document.addEventListener("click", e => {
