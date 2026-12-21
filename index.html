@@ -450,7 +450,7 @@ const PARIS = [[2.215, 48.795], [2.48, 48.93]];
 const SAT = { version: 8,
   sources: {
     sat: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, bounds: [2.215, 48.795, 2.48, 48.93], attribution: "Imagerie © Esri, Maxar, Earthstar Geographics" },
-    lab: { type: "raster", tiles: ["a", "b", "c", "d"].map(s => `https://${s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 20, bounds: [2.215, 48.795, 2.48, 48.93], attribution: "© OpenStreetMap, © CARTO" } },
+    lab: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, bounds: [2.215, 48.795, 2.48, 48.93], attribution: "Libellés © Esri" } },
   layers: [{ id: "sat", type: "raster", source: "sat" }, { id: "lab", type: "raster", source: "lab", paint: { "raster-opacity": .92 } }] };
 function routeGeo() {
   const f = [];
