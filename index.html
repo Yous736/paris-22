@@ -35,6 +35,7 @@
   --font:-apple-system,"SF Pro Text","Geist",system-ui,"Segoe UI",sans-serif;
   color-scheme:light;
 }
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.4;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -111,7 +112,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- Carte ---------- */
 #v-map{padding:0;overflow:hidden}
-#map{position:absolute;inset:0;background:#ecebe6}
+#map{position:absolute;inset:0;background:#1d2430}
 .mtop{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:5;max-width:560px;margin:0 auto}
 .mhead{border-radius:26px;padding:14px 18px;display:flex;align-items:center;gap:12px}
 .mhead b{font-size:22px;font-weight:700;letter-spacing:-.03em}
@@ -130,11 +131,47 @@ h1,h2,h3,p{margin:0}
 .next .ar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff;border:1px solid var(--line)}
 .next .ar svg{width:16px;height:16px}
 .next .btn{min-height:40px;padding:0 14px;font-size:14px}
-.mk{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:700 14px/1 var(--font);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(30,58,138,.35);cursor:pointer;transition:transform .2s}
+/* Le conteneur du marqueur est positionné par MapLibre (transform) : aucun style de transform ou de transition dessus,
+   sinon les chiffres glissent quand on bouge la carte. Le zoom de sélection se fait sur l'élément intérieur. */
+.mkw{width:34px;height:34px}
+.mk{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font:700 14px/1 var(--font);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);cursor:pointer;transition:transform .2s,background .2s}
 .mk.sel{transform:scale(1.25);background:#fff;color:var(--blue);border-color:var(--blue)}
 .mk.done{background:var(--sage)}
-.st{display:flex;align-items:center;gap:5px;font:600 12px/1 var(--font);color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
-.st i{width:18px;height:18px;border-radius:5px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font:700 10px/1 var(--font);font-style:normal;text-shadow:none}
+.st{display:flex;align-items:center;gap:5px;font:600 12px/1 var(--font);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px #000;pointer-events:none}
+.st i{width:18px;height:18px;border-radius:5px;background:#fff;border:2px solid var(--ink);color:var(--ink);display:grid;place-items:center;font:700 10px/1 var(--font);font-style:normal;text-shadow:none}
+.recenter{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 76px);z-index:5;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 12px;border-radius:999px;font-weight:600;font-size:14px}
+.recenter svg{width:18px;height:18px}
+
+/* ---------- Fenêtre d'édition ---------- */
+.ov{position:fixed;inset:0;z-index:80;background:rgba(10,14,24,.38);opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.on{opacity:1;pointer-events:auto}
+.ed{position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:560px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--solid);border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:14px}
+.ed.on{transform:none}
+.ed .grab{width:40px;height:5px;border-radius:3px;background:#cfd2d8;margin:0 auto}
+.ed h2{font-size:22px;font-weight:700;letter-spacing:-.025em}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.fld input[type=text],.fld input[type=time],.fld input[type=search]{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.opt{display:flex;gap:9px;align-items:center;font-size:14px}
+.opt input{width:20px;height:20px;accent-color:var(--blue)}
+.picks{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}
+.picks::-webkit-scrollbar{display:none}
+.pk{flex:none;width:112px;border-radius:16px;overflow:hidden;background:#fff;border:2px solid transparent;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.pk img{width:100%;height:74px;object-fit:cover;display:block}
+.pk b{display:block;font-size:12.5px;font-weight:600;padding:6px 8px 8px;line-height:1.2}
+.pk[aria-pressed=true]{border-color:var(--blue)}
+.res{display:flex;flex-direction:column;gap:6px}
+.res button{text-align:left;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14px}
+.res button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
+.res button small{display:block;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:9px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600}
+.edit-l{font-size:14px;font-weight:600;color:var(--blue)}
+.danger{color:#b42318!important}
+.addbar{display:flex;gap:8px;padding:10px 6px 0}
+.addbar .btn{flex:1}
+.tile .ft .add{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:21px;font-weight:500;line-height:1;flex:none}
 .st.p i{background:var(--blue);border-color:var(--blue);color:#fff}
 .fb{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 .fb.on{display:flex}
@@ -212,12 +249,14 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
     <button class="glass" id="zin" aria-label="Zoom avant">+</button>
     <button class="glass" id="zout" aria-label="Zoom arrière">&minus;</button>
     <button class="glass t3" id="tilt" aria-label="Basculer 2D ou 3D">2D</button>
-    <button class="glass" id="all" aria-label="Voir tout le parcours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
+  <button class="recenter glass" id="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Recentrer sur le parcours</button>
   <div class="next glass" id="next"></div>
 </section>
 <section class="view" id="v-explore" aria-label="Explorer"></section>
 <section class="view" id="v-info" aria-label="Infos pratiques"></section>
+<div class="ov" id="ov"></div>
+<div class="ed" id="ed" role="dialog" aria-modal="true" aria-label="Modifier le parcours"></div>
 
 <nav class="dock" id="dock" aria-label="Sections">
   <button data-d="plan" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6"/></svg>Parcours</button>
@@ -269,51 +308,67 @@ const SV = {
   cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>'
 };
 
-/* Segments de trajet : w = à pied (tracé à vol d'oiseau), m = métro */
+/* Parcours d'origine. ico = clé d'icône. segs : w = à pied (vol d'oiseau), m = métro.
+   Une fois modifié dans l'appli, le parcours est gardé sur le téléphone (localStorage "paris22plan"). */
 const STOPS = [
-  { id: "depart", t: "13h30", ico: SV.car, name: "Départ de Serris", sub: "En voiture jusqu'au parking Saint-Augustin",
-    facts: [["Destination", "18 rue de Laborde, Paris 8e"], ["Durée", "Selon le trafic : regarde Waze ou Google Maps au départ"]],
-    nav: { g: gmaps(null, L.parking, "driving"), a: aplans(null, L.parking, "d") } },
+  { id: "depart", t: "13h30", ico: "car", name: "Départ de Serris", sub: "En voiture jusqu'au parking",
+    facts: [["Durée", "Selon le trafic : regarde Waze ou Google Maps au départ"]] },
   { id: "parking", n: "P", t: "14h30", ico: "P", ll: L.parking, name: "Parking Saint-Augustin Bergson", sub: "Saemes · 1,25 € le quart d'heure",
     facts: [["Adresse", "Face au 18 rue de Laborde, 8e"], ["Tarif", "5 € l'heure, 15 € les 3 h, 45 € les 24 h (grille Saemes 2026)"], ["Pour toi", "Environ 31 € si tu ressors vers 20h45"], ["Accès", "Ouvert 24h/24, hauteur max 1,90 m, 777 places"]],
     alt: ["Parking plein", "Indigo Haussmann Printemps, entrée voiture 2 rue Charras (environ 41-42 € les 24 h en ligne)."],
     nav: { g: gmaps(null, L.parking, "driving"), a: aplans(null, L.parking, "d") } },
-  { id: "fioko", n: 1, t: "14h50", ico: SV.bag, ll: L.fioko, name: "Smiski chez Fioko.shop", sub: "43 rue de la Chaussée d'Antin · 40 min",
+  { id: "fioko", t: "14h50", ico: "bag", ll: L.fioko, name: "Smiski chez Fioko.shop", sub: "43 rue de la Chaussée d'Antin · 40 min",
     segs: [{ k: "w", p: [L.parking, L.staug], l: "Parking → métro Saint-Augustin" }, { k: "m", lines: ["9"], p: [L.staug, L.cda], l: "Saint-Augustin → Chaussée d'Antin, 2 stations" }, { k: "w", p: [L.cda, L.fioko], l: "Station → Fioko" }],
-    facts: [["Horaires", "Mardi 12h à 19h"], ["Téléphone", "06 25 45 70 37"]],
+    facts: [["Horaires", "Mardi 12h à 19h"], ["Téléphone", "06 25 45 70 37"], ["Juste à côté", "The Delambre Bakery (cookies géants), 62 rue de la Chaussée d'Antin"]],
     alt: ["Rupture de stock", "Fioko passage Choiseul (20 passage Choiseul, 2e), même enseigne."] },
-  { id: "gl", n: 2, t: "15h35", ico: SV.bag, ll: L.gl, photo: "gl", cap: "Vue depuis le toit des Galeries", name: "Jellycat aux Galeries Lafayette", sub: "5e étage, 40 bd Haussmann · 1h15",
+  { id: "gl", t: "15h35", ico: "bag", ll: L.gl, photo: "gl", cap: "Vue depuis le toit des Galeries", name: "Jellycat aux Galeries Lafayette", sub: "5e étage, 40 bd Haussmann · 1h15",
     segs: [{ k: "w", p: [L.fioko, L.gl], l: "Fioko → Galeries Lafayette" }],
     facts: [["Horaires", "10h à 20h30 (relevé 2024, à revérifier)"], ["Jellycat", "5e étage, entrée libre"], ["Astuce", "Réserve 10 min gratuites ou prends la file virtuelle du jour, sur place"]],
     alt: ["File trop longue", "Prends ta place dans la file virtuelle et va voir le sapin sous la coupole en attendant."] },
-  { id: "butcher", n: 3, t: "17h00", ico: SV.fork, ll: L.butcher, name: "Dîner chez Le Butcher", sub: "Burger halal, 15 rue Godot de Mauroy · 1h",
+  { id: "butcher", t: "17h00", ico: "fork", ll: L.butcher, photo: "butcher", cap: "Photo d'illustration", name: "Dîner chez Le Butcher", sub: "Burger halal, 15 rue Godot de Mauroy · 1h",
     segs: [{ k: "w", p: [L.gl, L.butcher], l: "Galeries → Le Butcher" }],
     facts: [["Halal", "Affiché 100 % halal : appelle pour confirmer"], ["Avis", "4,3/5 sur plus de 1 400 avis"], ["Pourquoi 17h", "Petite salle : en y allant tôt, moins d'attente"], ["Horaires", "Non vérifiés, regarde Google Maps"]],
-    alt: ["Plan B", "Disco Burgers, 26 rue de Douai (9,4/10 TheFork, ~17 €) ou Chez Cléopâtre, 46 rue Condorcet."] },
-  { id: "marche", n: 4, t: "18h10", ico: SV.tree, ll: L.marche, photo: "marche", cap: "Marché de Noël des Champs-Élysées", name: "Marché de Noël des Champs-Élysées", sub: "Jardins, de Concorde au rond-point · 1h",
+    alt: ["Plan B", "Junk Opéra (smash burger, 9 rue Danielle Casanova, 10 min à pied) : touche Modifier puis choisis-le dans la liste."] },
+  { id: "marche", t: "18h10", ico: "tree", ll: L.marche, photo: "marche", cap: "Marché de Noël des Champs-Élysées", name: "Marché de Noël des Champs-Élysées", sub: "Jardins, de Concorde au rond-point · 1h",
     segs: [{ k: "w", p: [L.butcher, L.madeleine], l: "Le Butcher → métro Madeleine" }, { k: "m", lines: ["8", "12"], p: [L.madeleine, L.concorde], l: "Madeleine → Concorde, 1 station" }, { k: "w", p: [L.concorde, L.marche], l: "Concorde → marché" }],
     facts: [["Horaires", "Mardi 10h à 22h, jusqu'au 4 janvier"], ["Entrée", "Gratuite, environ 200 chalets"], ["Sur place", "Carrousel, patinoire payante"]],
     alt: ["Trop de monde", "Marché des Tuileries juste à côté, avec la grande roue."] },
-  { id: "champs", n: 5, t: "19h15", ico: SV.spark, ll: L.rond, photo: "champs", cap: "Les Champs-Élysées illuminés", name: "Les Champs-Élysées illuminés", sub: "400 platanes lumineux · 20 min",
+  { id: "champs", t: "19h15", ico: "spark", ll: L.rond, photo: "champs", cap: "Les Champs-Élysées illuminés", name: "Les Champs-Élysées illuminés", sub: "400 platanes lumineux · 20 min",
     segs: [{ k: "w", p: [L.marche, L.rond], l: "Marché → rond-point" }],
     facts: [["Allumés", "Chaque soir de 17h à minuit"], ["À ne pas rater", "Les arbres scintillent 5 min à chaque heure pile : sois sur l'avenue à 20h"], ["Jusqu'au", "3 ou 4 janvier selon les sources"]] },
-  { id: "montaigne", n: 6, t: "19h40", ico: SV.star, ll: L.dior, name: "Avenue Montaigne et rue François Ier", sub: "Triangle d'or illuminé · 40 min",
+  { id: "montaigne", t: "19h40", ico: "star", ll: L.dior, name: "Avenue Montaigne et rue François Ier", sub: "Triangle d'or illuminé · 40 min",
     segs: [{ k: "w", p: [L.rond, L.dior, L.fran, L.fdr], l: "Boucle Montaigne → François Ier → métro" }],
     facts: [["Avenue Montaigne", "110 arbres aux branches scintillantes"], ["30 avenue Montaigne", "Façade Dior couverte d'étoiles"], ["Rue François Ier", "30 sapins illuminés"], ["Dates", "Du 19 novembre au 10 janvier"]],
     alt: ["Encore de l'énergie", "Remonte les Champs jusqu'à l'Arc de Triomphe (environ 1,2 km), métro George V au retour."] },
-  { id: "retour", n: "R", t: "20h30", ico: SV.metro, ll: L.staug, name: "Retour à la voiture", sub: "Métro 9 jusqu'à Saint-Augustin",
+  { id: "retour", t: "20h30", ico: "metro", ll: L.staug, name: "Retour à la voiture", sub: "Métro 9 jusqu'à Saint-Augustin",
     segs: [{ k: "m", lines: ["9"], p: [L.fdr, L.staug], l: "Franklin D. Roosevelt → Saint-Augustin, 3 stations" }, { k: "w", p: [L.staug, L.parking], l: "Station → parking" }],
     facts: [["Voiture", "Vers 20h45, environ 31 € de parking"]] }
 ];
+const HALAL = "Halal selon l'enseigne et les avis, à confirmer sur place";
 const SPOTS = [
-  { id: "choiseul", cat: "abri", name: "Passage Choiseul", sub: "Passage couvert du 2e, avec la première boutique Fioko", ll: L.choiseul, photo: "choiseul", feat: ["À l'abri de la pluie", "Le passage couvert où tout a commencé pour Fioko"] },
-  { id: "arc", cat: "lumieres", name: "Arc de Triomphe", sub: "En haut des Champs illuminés", ll: L.arc, photo: "arc" },
-  { id: "tuileries", cat: "lumieres", name: "Tuileries", sub: "Marché de Noël et grande roue, jusqu'au 3 janvier", ll: L.tuileries, photo: "tuileries" },
-  { id: "faubourg", cat: "lumieres", name: "Faubourg Saint-Honoré", sub: "Rue illuminée depuis le 15 novembre", ll: L.elysee, ico: SV.spark },
-  { id: "vendome", cat: "lumieres", name: "Place Vendôme", sub: "8 sapins géants autour de la colonne", ll: L.vendome, ico: SV.tree },
-  { id: "disco", cat: "manger", name: "Disco Burgers", sub: "26 rue de Douai · 9,4/10 TheFork · halal", ico: SV.fork, q: "Disco Burgers 26 rue de Douai Paris" },
-  { id: "cleo", cat: "manger", name: "Chez Cléopâtre", sub: "46 rue Condorcet · kebab, burgers · 4,8/5", ico: SV.fork, q: "Chez Cleopatre 46 rue Condorcet Paris" },
-  { id: "butcher", cat: "manger", name: "Le Butcher", sub: "Le choix du jour · halal affiché", ll: L.butcher, ico: SV.fork }
+  { id: "choiseul", cat: "abri", name: "Passage Choiseul", sub: "Passage couvert du 2e, avec la première boutique Fioko", addr: "Passage Choiseul, 2e", ll: L.choiseul, photo: "choiseul", feat: ["À l'abri de la pluie", "Le passage couvert où tout a commencé pour Fioko"] },
+  { id: "junk", cat: "manger", name: "Junk Opéra", sub: "Smash burger halal, le plus viral de Paris · 12h-22h30", addr: "9 rue Danielle Casanova, 1er", ll: [48.8676638, 2.3328630], photo: "junk",
+    facts: [["Halal", "Viande halal selon l'enseigne (pas de certificat affiché)"], ["Horaires", "Tous les jours 12h à 22h30"], ["En ce moment", "Smash burger au caviar jusqu'au 31 décembre"], ["Avec", "Tenders panko et cookies maison"]] },
+  { id: "delambre", cat: "manger", name: "The Delambre Bakery", sub: "Cookies géants, à 1 min de Fioko · 4 €", addr: "62 rue de la Chaussée d'Antin, 9e", ll: [48.8751151, 2.3324503], photo: "delambre",
+    facts: [["Le cookie", "Environ 120 g, 4 €, 2e des classements TikTok"]] },
+  { id: "puffy", cat: "manger", name: "Puffy Cookies", sub: "Le cookie n°1 des classements TikTok · 3,50 €", addr: "65 rue Condorcet, 9e", ll: [48.8802896, 2.3413339], photo: "puffy",
+    facts: [["Le cookie", "Environ 130 g, 3,50 €, très moelleux"]] },
+  { id: "popeyes", cat: "manger", name: "Popeyes République", sub: "Poulet frit et tenders · poulet halal depuis juin 2025", addr: "15 place de la République, 3e", ll: [48.8673441, 2.3627982], photo: "popeyes",
+    facts: [["Halal", "Tout le poulet certifié halal depuis juin 2025, sauf 3 recettes au bacon (porc) : évite-les"], ["Métro", "République (lignes 3, 5, 8, 9, 11)"]] },
+  { id: "chik", cat: "manger", name: "Chik'Chill", sub: "Poulet frit du chef Mohamed Cheikh · halal · 10-15 €", addr: "43 rue Saint-Denis, 1er (Châtelet)", ll: [48.8592089, 2.3477928], photo: "chik",
+    facts: [["Halal", HALAL], ["Spécialité", "Tenders ultra croustillants, sauces maison, ouvert 7j/7"]] },
+  { id: "gumbo", cat: "manger", name: "Gumbo Yaya", sub: "Poulet frit et gaufres · halal · 10-15 €", addr: "3 rue Charles Robin, 10e", ll: [48.8771983, 2.3699986], photo: "gumbo",
+    facts: [["Halal", HALAL], ["Spécialité", "Fried chicken et waffle burger"]] },
+  { id: "junkb", cat: "manger", name: "Junk Bercy", sub: "Même smash, pratique si vous vous garez dans le 12e", addr: "23 cour Saint-Émilion, 12e", ll: [48.8329361, 2.3861950], photo: "junkb",
+    facts: [["Halal", "Viande halal selon l'enseigne (pas de certificat affiché)"], ["Métro", "Cour Saint-Émilion (ligne 14)"]] },
+  { id: "butcher", cat: "manger", name: "Le Butcher", sub: "Le choix d'origine · burger halal affiché", addr: "15 rue Godot de Mauroy, 9e", ll: L.butcher, photo: "butcher",
+    facts: [["Halal", "Affiché 100 % halal : appelle pour confirmer"], ["Avis", "4,3/5 sur plus de 1 400 avis"]] },
+  { id: "disco", cat: "manger", name: "Disco Burgers", sub: "9,4/10 TheFork · halal · environ 17 €", addr: "26 rue de Douai, 9e", ll: [48.8824635, 2.3330683], photo: "disco", facts: [["Halal", HALAL]] },
+  { id: "cleo", cat: "manger", name: "Chez Cléopâtre", sub: "Kebab et burgers · 4,8/5", addr: "46 rue Condorcet, 9e", ll: [48.8802674, 2.3435463], photo: "cleo", facts: [["Halal", HALAL]] },
+  { id: "arc", cat: "lumieres", name: "Arc de Triomphe", sub: "En haut des Champs illuminés", addr: "Place Charles-de-Gaulle, 8e", ll: L.arc, photo: "arc" },
+  { id: "tuileries", cat: "lumieres", name: "Tuileries", sub: "Marché de Noël et grande roue, jusqu'au 3 janvier", addr: "Jardin des Tuileries, 1er", ll: L.tuileries, photo: "tuileries" },
+  { id: "faubourg", cat: "lumieres", name: "Faubourg Saint-Honoré", sub: "Rue illuminée depuis le 15 novembre", addr: "Rue du Faubourg-Saint-Honoré, 8e", ll: L.elysee, photo: "faubourg" },
+  { id: "vendome", cat: "lumieres", name: "Place Vendôme", sub: "8 sapins géants autour de la colonne", addr: "Place Vendôme, 1er", ll: L.vendome, photo: "vendome" }
 ];
 const CATS = [["all", "Tout", ""], ["manger", "Manger", SV.fork], ["abri", "À l'abri", SV.umb], ["lumieres", "Lumières", SV.spark]];
 
@@ -321,113 +376,250 @@ const CATS = [["all", "Tout", ""], ["manger", "Manger", SV.fork], ["abri", "À l
 let S = { done: {}, skip: {}, todo: {}, open: null, cat: "all", sel: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem("paris22v2") || "{}"), { cat: "all", sel: null }); } catch (e) {}
 const save = () => { try { localStorage.setItem("paris22v2", JSON.stringify({ done: S.done, skip: S.skip, todo: S.todo, open: S.open })); } catch (e) {} };
+const clone = o => JSON.parse(JSON.stringify(o));
+let PLAN = null;
+try { PLAN = JSON.parse(localStorage.getItem("paris22plan") || "null"); } catch (e) {}
+if (!Array.isArray(PLAN) || !PLAN.length) PLAN = clone(STOPS);
+const savePlan = () => { try { localStorage.setItem("paris22plan", JSON.stringify(PLAN, (k, v) => k[0] === "_" ? undefined : v)); } catch (e) {} };
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const cur = () => STOPS.find(s => !S.done[s.id] && !S.skip[s.id]);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tMin = t => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/.exec(t || ""); return m ? +m[1] * 60 + +(m[2] || 0) : 0; };
+const tFmt = m => { m = ((m % 1440) + 1440) % 1440; return Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
+const tIn = t => { const m = tMin(t); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const icoH = k => SV[k] || esc(k);
+const near = (a, b) => !!(a && b) && hav(a, b) < 25;
+const cur = () => PLAN.find(s => !S.done[s.id] && !S.skip[s.id]);
 const wxCode = c => c === 0 ? "Dégagé" : c === 1 ? "Peu nuageux" : c === 2 ? "Éclaircies" : c === 3 ? "Couvert" : c >= 80 ? "Averses" : c >= 61 ? "Pluie" : "Variable";
-const segRow = s => s.k === "w" ? `<div><span class="ln w">à pied</span><span>${esc(s.l)} · ${walkMin(s.p)} min</span></div>` : `<div>${s.lines.map(ln).join("")}<span>${esc(s.l)}</span></div>`;
-const legNav = st => { if (st.nav) return st.nav; if (!st.segs) return null; const a = st.segs[0].p[0], b = st.segs[st.segs.length - 1].p.slice(-1)[0], tr = st.segs.some(s => s.k === "m"); return { g: gmaps(a, b, tr ? "transit" : "walking"), a: aplans(a, b, tr ? "r" : "w") }; };
+const trMin = p => Math.round(12 + pathLen(p) / 1000 * 3);
+const segRow = s => s.k === "w" ? `<div><span class="ln w">à pied</span><span>${esc(s.l)} · ${walkMin(s.p)} min</span></div>`
+  : s.k === "t" ? `<div><span class="ln w">métro</span><span>${esc(s.l)} · ${fmt(pathLen(s.p))}, environ ${trMin(s.p)} min. Itinéraire exact dans Google Maps</span></div>`
+  : `<div>${s.lines.map(ln).join("")}<span>${esc(s.l)}</span></div>`;
+
+/* Numéros, trajets et liens d'itinéraire recalculés à chaque modification.
+   Les trajets d'origine restent tant que l'étape précédente n'a pas bougé, sinon trajet direct estimé. */
+function layout() {
+  PLAN.sort((a, b) => (a.id === "depart" ? -1 : b.id === "depart" ? 1 : 0) || tMin(a.t) - tMin(b.t));
+  let k = 0, end = null, prevName = "";
+  const park = PLAN.find(s => s.id === "parking");
+  PLAN.forEach(st => {
+    st._n = st.id === "parking" ? "P" : st.id === "retour" ? "R" : st.id === "depart" ? "" : ++k;
+    let segs = null;
+    if (st.ll && end) {
+      if (st.segs && st.segs.length && near(st.segs[0].p[0], end)) segs = st.segs;
+      else segs = [{ k: hav(end, st.ll) < 1400 ? "w" : "t", p: [end, st.ll], l: `${prevName} → ${st.name}` }];
+    }
+    st._segs = segs;
+    const drive = ll => ({ g: gmaps(null, ll, "driving"), a: aplans(null, ll, "d") });
+    if (st.id === "depart") st._nav = park && park.ll ? drive(park.ll) : null;
+    else if (st.id === "parking" && st.ll) st._nav = drive(st.ll);
+    else if (segs) { const a = segs[0].p[0], b = segs[segs.length - 1].p.slice(-1)[0], tr = segs.some(s => s.k !== "w"); st._nav = { g: gmaps(a, b, tr ? "transit" : "walking"), a: aplans(a, b, tr ? "r" : "w") }; }
+    else st._nav = st.ll ? { g: gmaps(null, st.ll, "transit"), a: aplans(null, st.ll, "r") } : null;
+    if (st.ll) { end = segs && segs === st.segs ? segs[segs.length - 1].p.slice(-1)[0] : st.ll; prevName = st.name.replace(/^(Dîner chez|Smiski chez) /, ""); }
+  });
+}
 
 /* ---------- Parcours ---------- */
 function renderPlan() {
   const c = cur(), w = WX.hours.find(x => x.h === 15), rain = Math.max(...WX.hours.filter(x => x.h >= 13 && x.h <= 22).map(x => x.pr));
-  let h = `<div class="hero"><img src="img/hero.jpg" alt="Les arbres illuminés des Champs-Élysées"><span class="credit">Photo Wikimedia Commons</span><div class="in"><h1>Ma journée</h1><p>14h30 – 20h45 · ${w.t}° · ${rain === 0 ? "pas de pluie prévue" : "pluie possible"}</p></div></div><div class="sheet">`;
-  STOPS.forEach(st => {
+  const first = PLAN.find(s => s.ll) || PLAN[0], last = PLAN[PLAN.length - 1];
+  let h = `<div class="hero"><img src="img/hero.jpg" alt="Les arbres illuminés des Champs-Élysées"><span class="credit">Photo Wikimedia Commons</span><div class="in"><h1>Ma journée</h1><p>${first.t} – ${last.t} · ${w.t}° · ${rain === 0 ? "pas de pluie prévue" : "pluie possible"}</p></div></div><div class="sheet">`;
+  PLAN.forEach(st => {
     const cls = [S.done[st.id] ? "done" : "", S.skip[st.id] ? "skip" : "", c && c.id === st.id ? "now" : "", S.open === st.id ? "open" : ""].join(" ");
-    const nv = legNav(st);
+    const nv = st._nav, facts = st.facts || [];
     h += `<div class="step ${cls}" id="s-${st.id}">
-      <div class="row" role="button" tabindex="0" data-open="${st.id}" aria-expanded="${S.open === st.id}"><span class="t">${st.t}</span><span class="rail"><i></i></span><span class="ico">${st.ico}</span><span><span class="ttl">${esc(st.name)}</span><span class="sub" style="display:block">${esc(st.sub)}</span></span><span class="chk" role="checkbox" tabindex="0" aria-checked="${!!S.done[st.id]}" aria-label="Marquer comme fait" data-done="${st.id}">${SV.check}</span></div>
+      <div class="row" role="button" tabindex="0" data-open="${st.id}" aria-expanded="${S.open === st.id}"><span class="t">${st.t}</span><span class="rail"><i></i></span><span class="ico">${icoH(st.ico)}</span><span><span class="ttl">${esc(st.name)}</span><span class="sub" style="display:block">${esc(st.sub)}</span></span><span class="chk" role="checkbox" tabindex="0" aria-checked="${!!S.done[st.id]}" aria-label="Marquer comme fait" data-done="${st.id}">${SV.check}</span></div>
       <div class="more">
-        ${st.photo ? `<div class="ph"><img src="img/${st.photo}.jpg" alt="${esc(st.cap)}" loading="lazy"><span>${esc(st.cap)}</span></div>` : ""}
-        ${st.segs ? `<div class="legs">${st.segs.map(segRow).join("")}</div>` : ""}
-        <div class="facts">${st.facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>
+        ${st.photo ? `<div class="ph"><img src="img/${st.photo}.jpg" alt="${esc(st.cap || st.name)}" loading="lazy">${st.cap ? `<span>${esc(st.cap)}</span>` : ""}</div>` : ""}
+        ${st._segs ? `<div class="legs">${st._segs.map(segRow).join("")}</div>` : ""}
+        ${facts.length ? `<div class="facts">${facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>` : ""}
         ${nv ? `<div class="btns"><a class="btn" href="${nv.g}" target="_blank" rel="noopener">${SV.nav}Google Maps</a><a class="btn soft" href="${nv.a}" target="_blank" rel="noopener">Plans</a></div>` : ""}
         ${st.alt ? `<div class="alt"><b>${esc(st.alt[0])}</b>${esc(st.alt[1])}</div>` : ""}
-        <div class="btns">${st.ll ? `<button class="lnk" data-map="${st.id}">Voir sur la carte</button>` : ""}<button class="lnk" data-skip="${st.id}" style="margin-left:auto;color:var(--muted)">${S.skip[st.id] ? "Remettre l'étape" : "Passer l'étape"}</button></div>
+        <div class="btns" style="gap:16px"><button class="edit-l" data-edit="${st.id}">Modifier</button>${st.ll ? `<button class="lnk" data-map="${st.id}">Voir sur la carte</button>` : ""}<button class="lnk" data-skip="${st.id}" style="margin-left:auto;color:var(--muted)">${S.skip[st.id] ? "Remettre" : "Passer"}</button></div>
       </div></div>`;
   });
-  h += `${c ? `<div class="cta"><button class="btn sage" data-done="${c.id}">${SV.check}Marquer comme terminée</button></div>` : `<p class="note" style="text-align:center;padding:14px">Journée terminée, bon retour !</p>`}</div>
-  <div class="wrap" style="margin-top:12px"><p class="note">Durées à pied estimées à vol d'oiseau. Le tracé exact des rues s'ouvre dans Google Maps ou Plans.</p></div>`;
+  h += `<div class="addbar"><button class="btn soft" data-addstep="1">+ Ajouter une étape</button></div>
+  ${c ? `<div class="cta"><button class="btn sage" data-done="${c.id}">${SV.check}Marquer comme terminée</button></div>` : `<p class="note" style="text-align:center;padding:14px">Journée terminée, bon retour !</p>`}</div>
+  <div class="wrap" style="margin-top:12px"><p class="note">Touche une étape puis « Modifier » pour changer l'heure, le lieu ou la remplacer par une adresse d'Explorer. Durées à pied estimées à vol d'oiseau.</p>
+  <button class="lnk" data-reset="1" style="align-self:flex-start;color:var(--muted)">Revenir au parcours d'origine</button></div>`;
   const v = $("#v-plan"), y = v.scrollTop; v.innerHTML = h; v.scrollTop = y;
 }
 
-/* ---------- Carte 3D (MapLibre + OpenFreeMap) ---------- */
-let map = null, mapOK = false, markers = {}, selIdx = 0;
-const MAPSTOPS = STOPS.filter(s => s.ll);
+/* ---------- Carte satellite (MapLibre + imagerie Esri, limitée à Paris) ---------- */
+let map = null, mapOK = false, markers = {}, mkObjs = [], selIdx = 0, MAPSTOPS = [];
+const PARIS = [[2.215, 48.795], [2.48, 48.93]];
+const SAT = { version: 8,
+  sources: {
+    sat: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 19, bounds: [2.215, 48.795, 2.48, 48.93], attribution: "Imagerie © Esri, Maxar, Earthstar Geographics" },
+    lab: { type: "raster", tiles: ["a", "b", "c", "d"].map(s => `https://${s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`), tileSize: 256, maxzoom: 20, bounds: [2.215, 48.795, 2.48, 48.93], attribution: "© OpenStreetMap, © CARTO" } },
+  layers: [{ id: "sat", type: "raster", source: "sat" }, { id: "lab", type: "raster", source: "lab", paint: { "raster-opacity": .92 } }] };
 function routeGeo() {
   const f = [];
-  STOPS.forEach(st => (st.segs || []).forEach(s => f.push({ type: "Feature", properties: { k: s.k, c: s.k === "m" ? LINE[s.lines[0]] : "#1e3a8a" }, geometry: { type: "LineString", coordinates: s.p.map(q => [q[1], q[0]]) } })));
+  PLAN.forEach(st => (st._segs || []).forEach(s => f.push({ type: "Feature", properties: { k: s.k, c: s.k === "m" ? LINE[s.lines[0]] : s.k === "t" ? "#9ec5ff" : "#2f6bff" }, geometry: { type: "LineString", coordinates: s.p.map(q => [q[1], q[0]]) } })));
   return { type: "FeatureCollection", features: f };
 }
 function initMap() {
   if (map) { map.resize(); return; }
   if (!window.maplibregl) return fallback();
-  const t = setTimeout(() => { if (!mapOK) fallback(); }, 9000);
-  map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [2.316, 48.8705], zoom: 13.7, pitch: 55, bearing: -22, antialias: true, attributionControl: { compact: true } });
-  map.on("error", () => { if (!mapOK) { clearTimeout(t); fallback(); } });
+  const t = setTimeout(() => { if (!mapOK) fallback(); }, 15000);
+  map = new maplibregl.Map({ container: "map", style: SAT, center: [2.316, 48.8705], zoom: 13.7, pitch: 50, bearing: -22, minZoom: 11.5, maxZoom: 19, maxBounds: PARIS, renderWorldCopies: false, attributionControl: { compact: true } });
   map.on("load", () => {
     mapOK = true; clearTimeout(t);
-    const lay = map.getStyle().layers, firstSym = (lay.find(l => l.type === "symbol") || {}).id;
-    try {
-      map.addLayer({ id: "b3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 13,
-        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 12], 0, "#e7e5df", 30, "#f1efea", 60, "#faf9f6"],
-          "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 13, 0, 14.3, ["coalesce", ["get", "render_height"], 12]],
-          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .92, "fill-extrusion-vertical-gradient": true } }, firstSym);
-    } catch (e) {}
     map.addSource("route", { type: "geojson", data: routeGeo() });
-    map.addLayer({ id: "r-case", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 8 } });
-    map.addLayer({ id: "r-walk", type: "line", source: "route", filter: ["==", ["get", "k"], "w"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#1e3a8a", "line-width": 4, "line-dasharray": [0.2, 1.8] } });
-    map.addLayer({ id: "r-metro", type: "line", source: "route", filter: ["==", ["get", "k"], "m"], layout: { "line-cap": "round" }, paint: { "line-color": ["get", "c"], "line-width": 5 } });
+    map.addLayer({ id: "r-case", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 8, "line-opacity": .9 } });
+    map.addLayer({ id: "r-walk", type: "line", source: "route", filter: ["==", ["get", "k"], "w"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "c"], "line-width": 4, "line-dasharray": [0.2, 1.8] } });
+    map.addLayer({ id: "r-metro", type: "line", source: "route", filter: ["!=", ["get", "k"], "w"], layout: { "line-cap": "round" }, paint: { "line-color": ["get", "c"], "line-width": 5 } });
     [[L.staug, "Saint-Augustin"], [L.cda, "Chaussée d'Antin"], [L.madeleine, "Madeleine"], [L.concorde, "Concorde"], [L.fdr, "F. D. Roosevelt"]].forEach(([ll, n]) => {
       const el = document.createElement("div"); el.className = "st"; el.innerHTML = `<i>M</i>${esc(n)}`;
       new maplibregl.Marker({ element: el, anchor: "left", offset: [-9, 0] }).setLngLat([ll[1], ll[0]]).addTo(map);
     });
-    MAPSTOPS.forEach((st, i) => {
-      if (st.id === "retour") return;
-      const el = document.createElement("button"); el.className = "mk"; el.textContent = st.n; el.setAttribute("aria-label", st.name);
-      el.addEventListener("click", e => { e.stopPropagation(); select(i, true); });
-      markers[st.id] = el; new maplibregl.Marker({ element: el }).setLngLat([st.ll[1], st.ll[0]]).addTo(map);
-    });
-    paintMarkers(); fitAll(false);
+    drawMarkers(); fitAll(false);
   });
+}
+function drawMarkers() {
+  if (!mapOK) return;
+  mkObjs.forEach(m => m.remove()); mkObjs = []; markers = {};
+  MAPSTOPS.forEach((st, i) => {
+    if (st.id === "retour") return;
+    const w = document.createElement("div"); w.className = "mkw";
+    const el = document.createElement("button"); el.className = "mk"; el.textContent = st._n; el.setAttribute("aria-label", st.name);
+    el.addEventListener("click", e => { e.stopPropagation(); S.sel = true; select(i, true); });
+    w.appendChild(el); markers[st.id] = el;
+    mkObjs.push(new maplibregl.Marker({ element: w, anchor: "center" }).setLngLat([st.ll[1], st.ll[0]]).addTo(map));
+  });
+  paintMarkers();
 }
 function fallback() { $("#fb").classList.add("on"); }
 function fitAll(anim) {
-  if (!mapOK) return; const b = new maplibregl.LngLatBounds();
+  if (!mapOK || !MAPSTOPS.length) return; const b = new maplibregl.LngLatBounds();
   MAPSTOPS.forEach(s => b.extend([s.ll[1], s.ll[0]]));
-  map.fitBounds(b, { padding: { top: 110, bottom: 170, left: 40, right: 80 }, pitch: map.getPitch(), bearing: map.getBearing(), duration: anim ? 1200 : 0 });
+  map.fitBounds(b, { padding: { top: 140, bottom: 170, left: 50, right: 80 }, pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: 16, duration: anim ? 1200 : 0 });
 }
 function paintMarkers() { MAPSTOPS.forEach((s, i) => { const el = markers[s.id]; if (!el) return; el.classList.toggle("sel", i === selIdx); el.classList.toggle("done", !!S.done[s.id]); }); }
 function select(i, fly) {
+  if (!MAPSTOPS.length) return;
   selIdx = (i + MAPSTOPS.length) % MAPSTOPS.length; renderNext(); paintMarkers();
   const st = MAPSTOPS[selIdx];
-  if (fly && mapOK) map.flyTo({ center: [st.ll[1], st.ll[0]], zoom: 16.2, pitch: 60, bearing: map.getBearing(), duration: 1500, padding: { top: 60, bottom: 150 }, essential: true });
+  if (fly && mapOK) map.flyTo({ center: [st.ll[1], st.ll[0]], zoom: 17, pitch: 55, bearing: map.getBearing(), duration: 1500, padding: { top: 60, bottom: 150 }, essential: true });
 }
 function renderNext() {
-  const st = MAPSTOPS[selIdx], nv = legNav(st);
-  $("#next").innerHTML = `<button class="ar" data-step="-1" aria-label="Étape précédente">${SV.prev}</button><span class="n">${st.n}</span><span class="tx"><b>${esc(st.name)}</b><span>${st.t} · ${esc(st.sub.split(" · ")[0])}</span></span>${nv ? `<a class="btn" href="${nv.g}" target="_blank" rel="noopener">Y aller</a>` : ""}<button class="ar" data-step="1" aria-label="Étape suivante">${SV.nextI}</button>`;
+  const st = MAPSTOPS[selIdx];
+  if (!st) { $("#next").innerHTML = `<span class="tx"><b>Aucune étape sur la carte</b></span>`; return; }
+  const nv = st._nav;
+  $("#next").innerHTML = `<button class="ar" data-step="-1" aria-label="Étape précédente">${SV.prev}</button><span class="n">${st._n}</span><span class="tx"><b>${esc(st.name)}</b><span>${st.t} · ${esc(String(st.sub).split(" · ")[0])}</span></span>${nv ? `<a class="btn" href="${nv.g}" target="_blank" rel="noopener">Y aller</a>` : ""}<button class="ar" data-step="1" aria-label="Étape suivante">${SV.nextI}</button>`;
 }
 
 /* ---------- Explorer ---------- */
-function nearest(ll) { let b = null; STOPS.filter(s => typeof s.n === "number").forEach(s => { const d = hav(ll, s.ll); if (!b || d < b.d) b = { s, d }; }); return b; }
+function nearest(ll) { let b = null; PLAN.filter(s => typeof s._n === "number").forEach(s => { const d = hav(ll, s.ll); if (!b || d < b.d) b = { s, d }; }); return b; }
 function renderExplore() {
   const list = SPOTS.filter(s => S.cat === "all" || s.cat === S.cat), feat = list.find(s => s.feat), rest = list.filter(s => s !== feat);
   let h = `<div class="wrap pad"><h1 class="big-t">À proximité</h1><div class="filters">${CATS.map(([id, l, ic]) => `<button data-cat="${id}" aria-pressed="${S.cat === id}">${ic}${l}</button>`).join("")}</div>`;
   if (feat) h += `<a class="feat" href="${gmaps(null, feat.ll, "transit")}" target="_blank" rel="noopener"><img src="img/${feat.photo}.jpg" alt="${esc(feat.name)}"><div class="gl"><div style="flex:1"><h2>${esc(feat.feat[0])}</h2><p>${esc(feat.feat[1])}</p></div><span class="go">${SV.arrow}</span></div></a>`;
   h += `<div class="grid">${rest.map(s => {
-    const nr = s.ll ? nearest(s.ll) : null, href = s.ll ? gmaps(null, s.ll, "transit") : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q)}`;
-    return `<article class="tile"><div class="im">${s.photo ? `<img src="img/${s.photo}.jpg" alt="${esc(s.name)}" loading="lazy">` : s.ico}</div><div class="bd"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></div><div class="ft"><span>${nr ? `${fmt(nr.d)} de l'étape ${nr.s.n}` : "Hors parcours"}</span><a href="${href}" target="_blank" rel="noopener" aria-label="Itinéraire vers ${esc(s.name)}">${SV.nav}</a></div></article>`;
-  }).join("")}</div><p class="note">Avis : TheFork et annuaires. Le halal est à confirmer par téléphone. Photos : Wikimedia Commons.</p></div>`;
+    const nr = nearest(s.ll), inPlan = PLAN.some(p => near(p.ll, s.ll) && p.name.toLowerCase().includes(s.name.toLowerCase().replace(/^(le|the) /, "").split(" ")[0]));
+    return `<article class="tile"><div class="im"><img src="img/${s.photo}.jpg" alt="${esc(s.name)}" loading="lazy"></div><div class="bd"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></div><div class="ft"><span>${inPlan ? "Dans le parcours" : nr ? `${fmt(nr.d)} de l'étape ${nr.s._n}` : "Hors parcours"}</span><span style="display:flex;gap:6px"><a href="${gmaps(null, s.ll, "transit")}" target="_blank" rel="noopener" aria-label="Itinéraire vers ${esc(s.name)}">${SV.nav}</a><button class="add" data-add="${s.id}" aria-label="Ajouter ${esc(s.name)} au parcours">+</button></span></div></article>`;
+  }).join("")}</div><p class="note">Touche + pour ajouter une adresse au parcours ou remplacer une étape. Halal : enseignes et avis, à confirmer sur place. Photos Wikimedia Commons (illustrations pour les restaurants).</p></div>`;
   $("#v-explore").innerHTML = h;
 }
 
+/* ---------- Fenêtre d'édition ---------- */
+let ED = null;
+function openEd(o) { ED = Object.assign({ res: [] }, o); drawEd(); $("#ov").classList.add("on"); $("#ed").classList.add("on"); $("#ed").scrollTop = 0; }
+function closeEd() { ED = null; $("#ov").classList.remove("on"); $("#ed").classList.remove("on"); }
+function readEd() {
+  if (!ED) return; const g = id => document.getElementById(id);
+  if (g("ed-t")) ED.time = g("ed-t").value; if (g("ed-n")) ED.name = g("ed-n").value; if (g("ed-s")) ED.sub = g("ed-s").value;
+  if (g("ed-sh")) ED.shift = g("ed-sh").checked; if (g("ed-q")) ED.q = g("ed-q").value;
+}
+function drawEd() {
+  const e = ED, st = e.mode === "edit" ? PLAN.find(s => s.id === e.id) : null, dep = st && st.id === "depart";
+  const sp = SPOTS.find(s => s.id === e.spot);
+  $("#ed").innerHTML = `<div class="grab"></div>
+  <h2>${e.mode === "edit" ? "Modifier l'étape" : "Ajouter une étape"}</h2>
+  <div class="two"><div class="fld"><label for="ed-t">Heure d'arrivée</label><input type="time" id="ed-t" value="${esc(e.time)}"></div>
+  <div class="fld"><label for="ed-n">Nom</label><input type="text" id="ed-n" value="${esc(e.name)}" placeholder="Ex. Junk Opéra"></div></div>
+  ${st && !dep ? `<label class="opt"><input type="checkbox" id="ed-sh" ${e.shift ? "checked" : ""}>Décaler d'autant les étapes suivantes</label>` : ""}
+  <div class="fld"><label for="ed-s">Détail</label><input type="text" id="ed-s" value="${esc(e.sub)}" placeholder="Adresse, durée, note"></div>
+  ${dep ? "" : `
+  <div class="fld"><label>${st ? "Remplacer par une adresse d'Explorer" : "Choisir une adresse d'Explorer"}</label><div class="picks">${SPOTS.map(s => `<button class="pk" data-pick="${s.id}" aria-pressed="${e.spot === s.id}"><img src="img/${s.photo}.jpg" alt="" loading="lazy"><b>${esc(s.name)}</b></button>`).join("")}</div></div>
+  <div class="fld"><label for="ed-q">Ou chercher une adresse, un lieu, un parking</label><div style="display:flex;gap:8px"><input type="search" id="ed-q" value="${esc(e.q || "")}" placeholder="Ex. parking Bastille" enterkeyhint="search"><button class="btn soft" id="ed-go" style="flex:none">Chercher</button></div>
+  <div class="res" id="ed-res">${e.res.map((r, i) => `<button data-res="${i}" aria-pressed="${!!(e.ll && near(e.ll, r.ll))}">${esc(r.name)}<small>${esc(r.addr)}</small></button>`).join("")}</div></div>
+  <p class="note">${e.ll ? "Sur la carte : " + esc(e.addr || e.name) : "Pas encore de lieu sur la carte."}</p>`}
+  ${e.mode === "add" && sp ? `<div class="fld"><label>Ou remplacer une étape par ${esc(sp.name)}</label><div class="chips">${PLAN.filter(s => s.id !== "depart").map(s => `<button data-repl="${s.id}">${s.t} · ${esc(s.name)}</button>`).join("")}</div></div>` : ""}
+  <button class="btn" id="ed-ok">${e.mode === "edit" ? "Enregistrer" : "Ajouter au parcours"}</button>
+  ${st && !dep ? `<button class="lnk danger" id="ed-del" style="align-self:center;padding:6px">Supprimer l'étape</button>` : ""}
+  <button class="lnk" id="ed-x" style="align-self:center;color:var(--muted);padding:6px">Annuler</button>`;
+}
+function editStep(id) {
+  const st = PLAN.find(s => s.id === id); if (!st) return;
+  const ad = (st.facts || []).find(f => f[0] === "Adresse");
+  openEd({ mode: "edit", id, time: tIn(st.t), name: st.name, sub: st.sub, ll: st.ll || null, addr: ad ? ad[1] : st.sub, spot: null, shift: true });
+}
+function addStep(spotId) {
+  const sp = SPOTS.find(s => s.id === spotId), c = cur(), base = c && c.id !== "depart" ? tMin(c.t) + 30 : 18 * 60;
+  openEd({ mode: "add", time: tIn(tFmt(base)), name: sp ? sp.name : "", sub: sp ? sp.sub : "", ll: sp ? sp.ll : null, addr: sp ? sp.addr : "", spot: sp ? sp.id : null, shift: false });
+}
+async function geoSearch() {
+  readEd(); const q = (ED.q || "").trim(); if (!q) return;
+  const box = $("#ed-res"); box.innerHTML = `<p class="note">Recherche…</p>`;
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&viewbox=2.215,48.93,2.48,48.795&bounded=1&q=" + encodeURIComponent(q));
+    const d = await r.json();
+    if (!ED) return;
+    ED.res = d.map(x => { const parts = x.display_name.split(", "); return { name: x.name || parts[0], addr: parts.slice(x.name ? 1 : 0, 4).join(", "), ll: [+x.lat, +x.lon] }; });
+    box.innerHTML = ED.res.length ? ED.res.map((r, i) => `<button data-res="${i}">${esc(r.name)}<small>${esc(r.addr)}</small></button>`).join("") : `<p class="note">Rien trouvé dans Paris. Essaie avec l'adresse exacte.</p>`;
+  } catch (err) { box.innerHTML = `<p class="note">Recherche impossible (pas de réseau ?).</p>`; }
+}
+function applyPlace(st, e) {
+  const sp = SPOTS.find(s => s.id === e.spot);
+  st.ll = e.ll || null; st.segs = null; st.nav = null; st.alt = null;
+  st.photo = sp ? sp.photo : null; st.cap = sp ? (sp.cat === "manger" ? "Photo d'illustration" : sp.name) : null;
+  st.facts = sp && sp.facts ? clone(sp.facts) : [];
+  const ad = e.addr || (sp && sp.addr); if (ad) st.facts.unshift(["Adresse", ad]);
+  if (st.id !== "parking") st.ico = sp ? ({ manger: "fork", lumieres: "spark", abri: "umb" }[sp.cat] || "pin") : "pin";
+}
+function saveEd() {
+  readEd(); const e = ED, name = (e.name || "").trim();
+  if (!name) { $("#ed-n").focus(); return; }
+  const tt = tFmt(tMin(e.time || "12:00"));
+  if (e.mode === "edit") {
+    const st = PLAN.find(s => s.id === e.id), old = tMin(st.t), nt = tMin(tt), moved = !!e.ll && (!!e.spot || !st.ll || hav(st.ll, e.ll) > 1);
+    if (e.shift && nt !== old) PLAN.forEach(s => { if (s !== st && s.id !== "depart" && tMin(s.t) > old) s.t = tFmt(tMin(s.t) + nt - old); });
+    st.t = tt; st.name = name; st.sub = (e.sub || "").trim();
+    if (moved) applyPlace(st, e);
+    if (moved && st.id === "parking") {
+      const r = PLAN.find(s => s.id === "retour");
+      if (r) { r.ll = e.ll; r.segs = null; r.sub = "Retour au parking"; r.facts = [["Parking", name]]; }
+    }
+  } else {
+    const st = { id: "u" + Date.now().toString(36), t: tt, ico: "pin", name, sub: (e.sub || "").trim(), facts: [] };
+    applyPlace(st, e); PLAN.push(st);
+  }
+  savePlan(); closeEd(); refresh();
+}
+function refresh() {
+  layout(); MAPSTOPS = PLAN.filter(s => s.ll); if (selIdx >= MAPSTOPS.length) selIdx = 0;
+  if (mapOK) { map.getSource("route").setData(routeGeo()); drawMarkers(); }
+  renderPlan(); renderExplore(); renderInfo(); if (tab === "map") renderNext();
+}
+
 /* ---------- Infos ---------- */
+const pkOrig = () => { const p = PLAN.find(s => s.id === "parking"); return !!p && near(p.ll, L.parking); };
+function parkCard() {
+  const p = PLAN.find(s => s.id === "parking");
+  if (p && pkOrig()) return "";
+  if (!p || !p.ll) return `<article class="card glass"><span class="k">Parking</span><p style="font-size:14px">Pas de parking dans le parcours. Ajoute-le depuis l'onglet Parcours : étape « Parking », Modifier, puis cherche l'adresse.</p></article>`;
+  return `<article class="card glass"><span class="k">Parking</span><b style="font-size:18px">${esc(p.name)}</b><p style="font-size:14px">${esc(p.sub)}</p>
+  ${(p.facts || []).length ? `<table>${p.facts.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>` : ""}
+  <p class="note">Tarifs et hauteur max : vérifie sur l'appli ou le site du parking.</p>
+  <div class="btns"><a class="btn" href="${gmaps(null, p.ll, "driving")}" target="_blank" rel="noopener">${SV.nav}Itinéraire voiture</a></div></article>`;
+}
 function renderInfo() {
   const pick = [15, 17, 19, 20, 21].map(x => WX.hours.find(y => y.h === x)), rain = Math.max(...WX.hours.filter(x => x.h >= 13 && x.h <= 22).map(x => x.pr));
   $("#v-info").innerHTML = `<div class="wrap pad"><h1 class="big-t">Infos pratiques</h1>
   <article class="card glass"><span class="k">Météo, mardi 22 décembre</span><div class="wxs">${pick.map(x => `<div><span class="note">${x.h}h</span><b>${x.t}°</b><span>${x.p} %</span><span class="note" style="font-size:11px">${wxCode(x.c)}</span></div>`).join("")}</div>
   <p style="font-size:14px">${rain === 0 ? "Pas de pluie prévue" : rain + " mm de pluie prévus"} entre 13h et 22h. Nuit à ${WX.sunset}.</p><p class="note">Prévision Open-Meteo du ${WX.fetched}, à revérifier le matin.</p></article>
-  <article class="card glass"><span class="k">Parking</span><b style="font-size:18px">Saemes Saint-Augustin Bergson</b>
+  ${parkCard()}
+  <article class="card glass" ${pkOrig() ? "" : "hidden"}><span class="k">Parking</span><b style="font-size:18px">Saemes Saint-Augustin Bergson</b>
   <table><tr><td>Adresse</td><td>18 rue de Laborde, 8e</td></tr><tr><td>Quart d'heure</td><td>1,25 €</td></tr><tr><td>3 heures</td><td>15 €</td></tr><tr><td>24 heures</td><td>45 €</td></tr><tr><td>Ta journée (14h30-20h45)</td><td>≈ 31 €</td></tr></table>
   <p class="note">Grille officielle Saemes 2026. Pourquoi lui : ligne 9 directe vers les Galeries (2 stations) et les Champs-Élysées (3 stations), et moins cher que les parkings du boulevard (environ 41-44 € la journée).</p>
   <div class="btns"><a class="btn" href="${gmaps(null, L.parking, "driving")}" target="_blank" rel="noopener">${SV.nav}Itinéraire voiture</a></div></article>
@@ -491,6 +683,20 @@ function go(t) {
 
 document.addEventListener("click", e => {
   const t = e.target; let el;
+  if (ED) {
+    if (t.closest("#ed-x") || t.id === "ov") return closeEd();
+    if (t.closest("#ed-ok")) return saveEd();
+    if (t.closest("#ed-go")) return geoSearch();
+    if (t.closest("#ed-del")) { const st = PLAN.find(s => s.id === ED.id); if (st && confirm(`Supprimer « ${st.name} » du parcours ?`)) { PLAN = PLAN.filter(s => s !== st); delete S.done[st.id]; delete S.skip[st.id]; save(); savePlan(); closeEd(); refresh(); } return; }
+    if ((el = t.closest("[data-pick]"))) { readEd(); const sp = SPOTS.find(s => s.id === el.dataset.pick); Object.assign(ED, { spot: sp.id, name: sp.name, sub: sp.sub, ll: sp.ll, addr: sp.addr }); return drawEd(); }
+    if ((el = t.closest("[data-res]"))) { readEd(); const r = ED.res[+el.dataset.res]; Object.assign(ED, { spot: null, name: r.name, sub: r.addr, ll: r.ll, addr: r.addr }); return drawEd(); }
+    if ((el = t.closest("[data-repl]"))) { readEd(); const st = PLAN.find(s => s.id === el.dataset.repl); Object.assign(ED, { mode: "edit", id: st.id, time: tIn(st.t), shift: false }); return drawEd(); }
+    if (t.closest("#ed")) return;
+  }
+  if ((el = t.closest("[data-edit]"))) return editStep(el.dataset.edit);
+  if (t.closest("[data-addstep]")) return addStep(null);
+  if ((el = t.closest("[data-add]"))) return addStep(el.dataset.add);
+  if (t.closest("[data-reset]")) { if (confirm("Revenir au parcours d'origine ? Tes modifications seront effacées.")) { PLAN = clone(STOPS); S.done = {}; S.skip = {}; save(); savePlan(); refresh(); } return; }
   if ((el = t.closest("[data-done]"))) { e.stopPropagation(); const id = el.dataset.done; S.done[id] = !S.done[id]; if (S.done[id]) { delete S.skip[id]; if (S.open === id) S.open = null; } save(); renderPlan(); paintMarkers(); return; }
   if ((el = t.closest("[data-skip]"))) { const id = el.dataset.skip; S.skip[id] = !S.skip[id]; if (S.skip[id]) delete S.done[id]; save(); renderPlan(); return; }
   if ((el = t.closest("[data-open]"))) { const id = el.dataset.open; S.open = S.open === id ? null : id; save(); renderPlan(); if (S.open) $("#s-" + id).scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
@@ -503,9 +709,9 @@ document.addEventListener("click", e => {
   if (t.closest("#all")) return fitAll(true);
   if ((el = t.closest("#tilt")) && mapOK) { const flat = map.getPitch() > 10; map.easeTo({ pitch: flat ? 0 : 58, bearing: flat ? 0 : -22, duration: 900 }); el.textContent = flat ? "3D" : "2D"; }
 });
-document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest("[data-open],[data-done]"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); el.click(); } });
+document.addEventListener("keydown", e => { if (e.target.id === "ed-q" && e.key === "Enter") { e.preventDefault(); return geoSearch(); } if (ED && e.key === "Escape") return closeEd(); const el = e.target.closest && e.target.closest("[data-open],[data-done]"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); el.click(); } });
 const w17 = WX.hours.find(x => x.h === 17); $("#mwx").innerHTML = `${SV.cloud}${wxCode(w17.c)} ${w17.t}°`;
-renderPlan(); renderExplore(); renderInfo();
+refresh();
 if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
