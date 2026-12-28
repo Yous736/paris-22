@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Paris 22">
+<meta name="apple-mobile-web-app-title" content="Paris">
 <title>Paris, mon parcours</title>
-<meta name="claude:search" content="Application mobile pour une journée à Paris le 22 décembre : frise des étapes à cocher, carte 3D du quartier de l'Opéra aux Champs-Élysées, idées à proximité et infos pratiques (météo, parking, horaires). Style clair façon Apple, cartes en verre dépoli, dock en verre liquide.">
+<meta name="claude:search" content="Application mobile pour une soirée à Paris le 28 décembre : étapes à cocher, carte 3D, adresses couvertes et infos pratiques.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -51,7 +51,6 @@ h1,h2,h3,p{margin:0}
 .pad{padding-top:max(20px,env(safe-area-inset-top))}
 .big-t{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
 .k{font-size:13px;font-weight:600;color:var(--muted)}
-.sec{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin:6px 4px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;background:var(--blue);color:#fff}
 .btn.soft{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.sage{background:var(--sage);color:#fff;width:100%;min-height:52px;font-size:16px;box-shadow:0 8px 18px rgba(107,132,96,.3)}
@@ -106,7 +105,7 @@ h1,h2,h3,p{margin:0}
 .legs{display:flex;flex-direction:column;gap:8px;font-size:14px;padding:12px;border-radius:18px;background:#fff;border:1px solid var(--line)}
 .legs div{display:flex;gap:8px;align-items:center}
 .alt{border-radius:16px;background:#f4f1ea;padding:10px 12px;font-size:14px}
-.alt b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a6d2f;margin-bottom:2px}
+.alt b{display:block;font-size:14px;color:#8a5a00;margin-bottom:2px}
 .lnk{font-size:14px;font-weight:600;color:var(--blue)}
 .cta{padding:12px 6px 0}
 
@@ -209,8 +208,7 @@ h1,h2,h3,p{margin:0}
 .wxs div{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-radius:16px;background:#fff;font-size:12.5px}
 .wxs b{font-size:18px;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:14px}
-td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
+td{padding:7px 0;vertical-align:top}
 td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .todo{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 0;font-size:15px}
 .todo .chk{width:26px;height:26px;flex:none}
@@ -237,6 +235,21 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (prefers-reduced-transparency:reduce){.glass,.dock{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Soirée du 28 */
+.row{grid-template-columns:44px 44px 1fr 32px}
+.ico{width:44px;height:44px;border:0;color:#fff;background:var(--c,#1e3a8a)}
+.ico svg{stroke:#fff}
+.step.now>.row{background:var(--blue-soft)}
+.thumb{margin:0 6px 4px 64px;height:120px;border-radius:18px;overflow:hidden;display:block;width:calc(100% - 70px)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.step.open .thumb,.step.done .thumb{display:none}
+.live{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 4px 8px;border-radius:20px;background:var(--blue);color:#fff}
+.live b{display:block;font-size:16px}
+.live span{font-size:13.5px;opacity:.9}
+.live .tx{flex:1;min-width:0}
+.live button{flex:none;padding:9px 13px;border-radius:999px;background:#fff;color:var(--blue);font-weight:600;font-size:14px}
+.wxs{grid-template-columns:repeat(5,1fr)}
 </style>
 </head>
 <body>
@@ -244,7 +257,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
 <section class="view" id="v-map" aria-label="Carte">
   <div id="map"></div>
   <div class="fb" id="fb"><div class="card glass"><b style="font-size:18px">La carte 3D s'ouvre dans l'appli</b><p class="note">Ici, la page ne peut pas charger les fonds de carte. Ouvre la version installable : même parcours, carte 3D comprise.</p><a class="btn" href="https://yous736.github.io/paris-22/" target="_blank" rel="noopener">Ouvrir l'appli</a></div></div>
-  <div class="mtop"><div class="mhead glass"><b>Paris, <span>demain</span></b><span class="wx" id="mwx"></span></div></div>
+  <div class="mtop"><div class="mhead glass"><b>Paris, <span>ce soir</span></b><span class="wx" id="mwx"></span></div></div>
   <div class="ctrls">
     <button class="glass" id="zin" aria-label="Zoom avant">+</button>
     <button class="glass" id="zout" aria-label="Zoom arrière">&minus;</button>
@@ -268,19 +281,15 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
 
 <script>
 const APP_URL = "https://yous736.github.io/paris-22/";
-const WX = {"hours":[{"h":0,"t":8,"p":60,"pr":0,"c":3},{"h":1,"t":8,"p":35,"pr":0,"c":3},{"h":2,"t":8,"p":33,"pr":0,"c":3},{"h":3,"t":8,"p":23,"pr":0,"c":3},{"h":4,"t":8,"p":23,"pr":0,"c":80},{"h":5,"t":7,"p":15,"pr":0,"c":3},{"h":6,"t":7,"p":3,"pr":0,"c":3},{"h":7,"t":6,"p":0,"pr":0,"c":2},{"h":8,"t":6,"p":3,"pr":0,"c":3},{"h":9,"t":6,"p":5,"pr":0,"c":3},{"h":10,"t":6,"p":8,"pr":0,"c":3},{"h":11,"t":7,"p":5,"pr":0,"c":3},{"h":12,"t":7,"p":3,"pr":0,"c":3},{"h":13,"t":8,"p":0,"pr":0,"c":3},{"h":14,"t":9,"p":3,"pr":0,"c":3},{"h":15,"t":9,"p":8,"pr":0,"c":3},{"h":16,"t":9,"p":8,"pr":0,"c":2},{"h":17,"t":8,"p":0,"pr":0,"c":1},{"h":18,"t":8,"p":0,"pr":0,"c":1},{"h":19,"t":7,"p":0,"pr":0,"c":1},{"h":20,"t":6,"p":0,"pr":0,"c":2},{"h":21,"t":6,"p":0,"pr":0,"c":0},{"h":22,"t":5,"p":0,"pr":0,"c":1},{"h":23,"t":5,"p":0,"pr":0,"c":2}],"sunset":"16h56","fetched":"21/12/2026"};
+let WX = {"hours":[{"h":16,"t":12,"p":13,"pr":0,"c":61},{"h":17,"t":11,"p":13,"pr":0,"c":61},{"h":18,"t":11,"p":8,"pr":0,"c":3},{"h":19,"t":10,"p":0,"pr":0,"c":61},{"h":20,"t":10,"p":5,"pr":0,"c":61},{"h":21,"t":9,"p":10,"pr":0,"c":3},{"h":22,"t":9,"p":3,"pr":0,"c":61},{"h":23,"t":9,"p":15,"pr":0,"c":61}],"live":false};
 
 /* ---------- Lieux (coordonnées OpenStreetMap / Nominatim) ---------- */
 const L = {
-  parking: [48.8757471, 2.3212794], staug: [48.874471, 2.321792], cda: [48.873044, 2.333213],
-  fioko: [48.8751227, 2.3322540], gl: [48.8736459, 2.3321271], butcher: [48.8711168, 2.3269180],
-  madeleine: [48.8704096, 2.3265686], concorde: [48.8662052, 2.3223767], rond: [48.8695713, 2.3085932],
-  fdr: [48.8690339, 2.3099266], dior: [48.866693, 2.306120], fran: [48.865536, 2.309053],
-  arc: [48.8737791, 2.2950372], choiseul: [48.8675427, 2.3353219], vendome: [48.8674634, 2.3294281],
-  tuileries: [48.8635662, 2.3269552], elysee: [48.870374, 2.316069], georgev: [48.872076, 2.300421]
+  depart: [48.8530, 2.7826], parking: [48.8601592, 2.3465258], fioko: [48.8593317, 2.3503464], samar: [48.8592063, 2.3423534],
+  beef: [48.8635476, 2.3436112], vero: [48.8628159, 2.3402173], palais: [48.8624, 2.3366], clem: [48.8678, 2.3141],
+  gp: [48.8661614, 2.3122229], chatelet: [48.8586, 2.3470], forum: [48.8618780, 2.3471384], ugc: [48.8625986, 2.3435961],
+  arcade: [48.8716822, 2.3393686], vivienne: [48.8667277, 2.3397570], taem: [48.8576636, 2.3772754], choiseul: [48.8675427, 2.3353219]
 };
-L.marche = [(L.concorde[0] + L.rond[0]) / 2, (L.concorde[1] + L.rond[1]) / 2];
-
 const hav = (a, b) => { const R = 6371000, d = Math.PI / 180, x = (b[0] - a[0]) * d, y = (b[1] - a[1]) * d;
   const h = Math.sin(x / 2) ** 2 + Math.cos(a[0] * d) * Math.cos(b[0] * d) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const pathLen = p => p.slice(1).reduce((s, q, i) => s + hav(p[i], q), 0);
@@ -288,8 +297,8 @@ const walkMin = p => Math.max(1, Math.round(pathLen(p) * 1.3 / 78));
 const fmt = m => m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km";
 const gmaps = (a, b, m) => `https://www.google.com/maps/dir/?api=1${a ? `&origin=${a[0]},${a[1]}` : ""}&destination=${b[0]},${b[1]}&travelmode=${m}`;
 const aplans = (a, b, f) => `https://maps.apple.com/?${a ? `saddr=${a[0]},${a[1]}&` : ""}daddr=${b[0]},${b[1]}&dirflg=${f}`;
-const LINE = { "9": "#b6bd00", "8": "#e19bdf", "12": "#007852" };
-const ln = k => `<span class="ln" style="background:${LINE[k]};color:${k === "12" ? "#fff" : "#111"}">${k}</span>`;
+const LINE = { "1": "#ffcd00", "9": "#b6bd00" };
+const ln = k => `<span class="ln" style="background:${LINE[k]};color:#111">${k}</span>`;
 const SV = {
   car: '<svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v2H3zM7 16v2M17 16v2M5 11h14"/></svg>',
   bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
@@ -308,80 +317,55 @@ const SV = {
   cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>'
 };
 
-/* Parcours d'origine. ico = clé d'icône. segs : w = à pied (vol d'oiseau), m = métro.
-   Une fois modifié dans l'appli, le parcours est gardé sur le téléphone (localStorage "paris22plan"). */
-const STOPS = [
-  { id: "depart", t: "13h30", ico: "car", name: "Départ de Serris", sub: "En voiture jusqu'au parking",
-    facts: [["Durée", "Selon le trafic : regarde Waze ou Google Maps au départ"]] },
-  { id: "parking", n: "P", t: "14h30", ico: "P", ll: L.parking, name: "Parking Saint-Augustin Bergson", sub: "Saemes · 1,25 € le quart d'heure",
-    facts: [["Adresse", "Face au 18 rue de Laborde, 8e"], ["Tarif", "5 € l'heure, 15 € les 3 h, 45 € les 24 h (grille Saemes 2026)"], ["Pour toi", "Environ 31 € si tu ressors vers 20h45"], ["Accès", "Ouvert 24h/24, hauteur max 1,90 m, 777 places"]],
-    alt: ["Parking plein", "Indigo Haussmann Printemps, entrée voiture 2 rue Charras (environ 41-42 € les 24 h en ligne)."],
-    nav: { g: gmaps(null, L.parking, "driving"), a: aplans(null, L.parking, "d") } },
-  { id: "fioko", t: "14h50", ico: "bag", ll: L.fioko, name: "Smiski chez Fioko.shop", sub: "43 rue de la Chaussée d'Antin · 40 min",
-    segs: [{ k: "w", p: [L.parking, L.staug], l: "Parking → métro Saint-Augustin" }, { k: "m", lines: ["9"], p: [L.staug, L.cda], l: "Saint-Augustin → Chaussée d'Antin, 2 stations" }, { k: "w", p: [L.cda, L.fioko], l: "Station → Fioko" }],
-    facts: [["Horaires", "Mardi 12h à 19h"], ["Téléphone", "06 25 45 70 37"], ["Juste à côté", "The Delambre Bakery (cookies géants), 62 rue de la Chaussée d'Antin"]],
-    alt: ["Rupture de stock", "Fioko passage Choiseul (20 passage Choiseul, 2e), même enseigne."] },
-  { id: "gl", t: "15h35", ico: "bag", ll: L.gl, photo: "gl", cap: "Vue depuis le toit des Galeries", name: "Jellycat aux Galeries Lafayette", sub: "5e étage, 40 bd Haussmann · 1h15",
-    segs: [{ k: "w", p: [L.fioko, L.gl], l: "Fioko → Galeries Lafayette" }],
-    facts: [["Horaires", "10h à 20h30 (relevé 2024, à revérifier)"], ["Jellycat", "5e étage, entrée libre"], ["Astuce", "Réserve 10 min gratuites ou prends la file virtuelle du jour, sur place"]],
-    alt: ["File trop longue", "Prends ta place dans la file virtuelle et va voir le sapin sous la coupole en attendant."] },
-  { id: "butcher", t: "17h00", ico: "fork", ll: L.butcher, photo: "butcher", cap: "Photo d'illustration", name: "Dîner chez Le Butcher", sub: "Burger halal, 15 rue Godot de Mauroy · 1h",
-    segs: [{ k: "w", p: [L.gl, L.butcher], l: "Galeries → Le Butcher" }],
-    facts: [["Halal", "Affiché 100 % halal : appelle pour confirmer"], ["Avis", "4,3/5 sur plus de 1 400 avis"], ["Pourquoi 17h", "Petite salle : en y allant tôt, moins d'attente"], ["Horaires", "Non vérifiés, regarde Google Maps"]],
-    alt: ["Plan B", "Junk Opéra (smash burger, 9 rue Danielle Casanova, 10 min à pied) : touche Modifier puis choisis-le dans la liste."] },
-  { id: "marche", t: "18h10", ico: "tree", ll: L.marche, photo: "marche", cap: "Marché de Noël des Champs-Élysées", name: "Marché de Noël des Champs-Élysées", sub: "Jardins, de Concorde au rond-point · 1h",
-    segs: [{ k: "w", p: [L.butcher, L.madeleine], l: "Le Butcher → métro Madeleine" }, { k: "m", lines: ["8", "12"], p: [L.madeleine, L.concorde], l: "Madeleine → Concorde, 1 station" }, { k: "w", p: [L.concorde, L.marche], l: "Concorde → marché" }],
-    facts: [["Horaires", "Mardi 10h à 22h, jusqu'au 4 janvier"], ["Entrée", "Gratuite, environ 200 chalets"], ["Sur place", "Carrousel, patinoire payante"]],
-    alt: ["Trop de monde", "Marché des Tuileries juste à côté, avec la grande roue."] },
-  { id: "champs", t: "19h15", ico: "spark", ll: L.rond, photo: "champs", cap: "Les Champs-Élysées illuminés", name: "Les Champs-Élysées illuminés", sub: "400 platanes lumineux · 20 min",
-    segs: [{ k: "w", p: [L.marche, L.rond], l: "Marché → rond-point" }],
-    facts: [["Allumés", "Chaque soir de 17h à minuit"], ["À ne pas rater", "Les arbres scintillent 5 min à chaque heure pile : sois sur l'avenue à 20h"], ["Jusqu'au", "3 ou 4 janvier selon les sources"]] },
-  { id: "montaigne", t: "19h40", ico: "star", ll: L.dior, name: "Avenue Montaigne et rue François Ier", sub: "Triangle d'or illuminé · 40 min",
-    segs: [{ k: "w", p: [L.rond, L.dior, L.fran, L.fdr], l: "Boucle Montaigne → François Ier → métro" }],
-    facts: [["Avenue Montaigne", "110 arbres aux branches scintillantes"], ["30 avenue Montaigne", "Façade Dior couverte d'étoiles"], ["Rue François Ier", "30 sapins illuminés"], ["Dates", "Du 19 novembre au 10 janvier"]],
-    alt: ["Encore de l'énergie", "Remonte les Champs jusqu'à l'Arc de Triomphe (environ 1,2 km), métro George V au retour."] },
-  { id: "retour", t: "20h30", ico: "metro", ll: L.staug, name: "Retour à la voiture", sub: "Métro 9 jusqu'à Saint-Augustin",
-    segs: [{ k: "m", lines: ["9"], p: [L.fdr, L.staug], l: "Franklin D. Roosevelt → Saint-Augustin, 3 stations" }, { k: "w", p: [L.staug, L.parking], l: "Station → parking" }],
-    facts: [["Voiture", "Vers 20h45, environ 31 € de parking"]] }
-];
+/* Parcours du lundi 28 décembre. Trajets à pied : OSRM (OpenStreetMap), calculés à l'avance. */
+const STOPS = [{"id":"depart","t":"17h00","ico":"car","color":"#5f6673","name":"Départ du Val d'Europe","sub":"A4 vers Paris, environ 1h avec les bouchons","facts":[["Avant de démarrer","Lance Waze : si l'arrivée dépasse 18h30, prends le RER A"]],"alt":["Bouchons sur l'A4","Laisse la voiture à Val d'Europe et prends le RER A direct jusqu'à Châtelet-Les Halles, environ 40 min. Tu arrives couvert à deux pas de tout."]},{"id":"parking","t":"18h00","ico":"P","color":"#0071e3","ll":L.parking,"name":"Parking Les Halles Saint-Eustache","sub":"Saemes · 22 rue des Halles, 1er","facts":[["Tarif","5 € l'heure, puis forfait nuit 22 € de 20h à 5h"],["Pour ce soir","Environ 32 € (estimation)"],["Hauteur max","1,85 m"],["Centre de Paris","Zone à trafic limité : venir se garer est autorisé, garde le ticket"]],"links":[["Tarifs officiels","https://www.saemes.fr/fr/parking/parking-les-halles-st-eustache"]],"n":"P"},{"id":"fioko","t":"18h10","ico":"bag","color":"#e0457b","ll":L.fioko,"name":"Smiski chez Fioko Beaubourg","sub":"69 rue Saint-Martin · ferme à 19h","segs":[{"k":"w","p":[[48.8601592,2.3465258],[48.86015,2.3465],[48.8597,2.3469],[48.85971,2.34693],[48.8597,2.34703],[48.85969,2.34706],[48.85969,2.34706],[48.85971,2.34709],[48.85972,2.34716],[48.85974,2.34721],[48.85983,2.34729],[48.85984,2.3473],[48.85984,2.3473],[48.85988,2.34731],[48.85982,2.34764],[48.85974,2.34798],[48.85972,2.34807],[48.85974,2.34814],[48.85957,2.34864],[48.85954,2.34871],[48.85952,2.34879],[48.85949,2.34886],[48.85947,2.34891],[48.85944,2.34898],[48.85934,2.34926],[48.85925,2.34947],[48.85915,2.34975],[48.859,2.35023],[48.85903,2.35025],[48.85905,2.3502],[48.85905,2.3502],[48.85905,2.35021],[48.85907,2.35022],[48.85909,2.35024],[48.8591,2.35024],[48.85913,2.35026],[48.85916,2.35028],[48.85918,2.35029],[48.85921,2.35031],[48.85922,2.35031],[48.85922,2.35032],[48.85924,2.35033],[48.85925,2.35033],[48.85929,2.35036],[48.85932,2.35038],[48.8593317,2.3503464]],"d":380,"l":"Parking → Fioko"}],"facts":[["Horaires","Lundi 12h à 19h"],["Pourquoi celle-ci","Boutique Sonny Angel et Smiski, à 5 min du parking"],["Dernière limite","Sois devant à 18h45"]],"alt":["Modèle en rupture","Appelle avant de partir. L'autre boutique ouverte jusqu'à 19h est au 43 rue de la Chaussée d'Antin."],"links":[["Appeler la boutique","tel:+33145310010"],["Horaires officiels","https://fioko.shop/en/pages/nos-boutiques"]]},{"id":"samar","t":"18h55","ico":"star","color":"#8b5cf6","ll":L.samar,"name":"La Samaritaine","sub":"Grande verrière et vitrines de Noël · ferme à 20h","segs":[{"k":"w","p":[[48.8593317,2.3503464],[48.85932,2.35038],[48.85929,2.35036],[48.85925,2.35033],[48.85924,2.35033],[48.85922,2.35032],[48.85922,2.35031],[48.85921,2.35031],[48.85918,2.35029],[48.85916,2.35028],[48.85913,2.35026],[48.8591,2.35024],[48.85909,2.35024],[48.85907,2.35022],[48.85905,2.35021],[48.85905,2.3502],[48.85905,2.3502],[48.85903,2.35025],[48.859,2.35023],[48.85896,2.35012],[48.85856,2.34989],[48.85858,2.34978],[48.85862,2.34943],[48.85862,2.34942],[48.85859,2.34941],[48.85856,2.34938],[48.85855,2.34938],[48.85856,2.34932],[48.85857,2.34927],[48.85867,2.34849],[48.85868,2.34849],[48.85868,2.34847],[48.85868,2.34844],[48.85867,2.34842],[48.85866,2.3484],[48.85864,2.34839],[48.85863,2.34838],[48.85865,2.3483],[48.85867,2.34821],[48.85867,2.3482],[48.85868,2.34814],[48.85865,2.3481],[48.85865,2.34805],[48.85866,2.34804],[48.85875,2.34775],[48.85877,2.3477],[48.85878,2.34769],[48.85882,2.34766],[48.85882,2.34765],[48.85883,2.34762],[48.85883,2.3476],[48.85884,2.34757],[48.85885,2.3475],[48.85886,2.34745],[48.85887,2.34742],[48.85889,2.34737],[48.85889,2.34734],[48.85891,2.34729],[48.85912,2.34663],[48.85914,2.34657],[48.85915,2.34656],[48.85916,2.34651],[48.85918,2.34646],[48.85918,2.34644],[48.85939,2.3458],[48.8594,2.34577],[48.8594,2.34576],[48.85941,2.34574],[48.85942,2.34571],[48.85943,2.34568],[48.85966,2.34497],[48.85968,2.34492],[48.85968,2.34491],[48.85969,2.34489],[48.8597,2.34486],[48.85971,2.34483],[48.85991,2.34418],[48.85994,2.34411],[48.85995,2.34408],[48.85996,2.34404],[48.85998,2.34398],[48.85998,2.34398],[48.85997,2.34396],[48.85997,2.34394],[48.85997,2.34391],[48.85999,2.34386],[48.85997,2.34385],[48.85994,2.34382],[48.8599,2.34379],[48.85989,2.34378],[48.85998,2.3435],[48.85998,2.34349],[48.85998,2.34348],[48.85998,2.34347],[48.85998,2.34346],[48.85998,2.34345],[48.85998,2.34344],[48.85998,2.34343],[48.85997,2.34342],[48.85999,2.34337],[48.85969,2.3432],[48.85986,2.34214],[48.85983,2.34212],[48.85928,2.34191],[48.8592063,2.3423534]],"d":819,"l":"Fioko → Samaritaine"}],"facts":[["Entrée","Libre"],["À voir","La verrière et la fresque aux paons, tout en haut"],["Horaires","10h à 20h"]],"links":[["Le magasin","https://www.samaritaine.com/fr"]]},{"id":"beef","t":"19h45","ico":"fork","color":"#c2410c","ll":L.beef,"photo":"https://beefclubandco.com/image/web/og-salle.jpg","cap":"La salle, photo du restaurant","name":"Dîner au Beef Club","sub":"Steak-frites, sauce maison, frites à volonté","segs":[{"k":"w","p":[[48.8592063,2.3423534],[48.85928,2.34191],[48.85983,2.34212],[48.85986,2.34214],[48.85987,2.34209],[48.86033,2.3423],[48.86038,2.34232],[48.86041,2.34233],[48.86046,2.34235],[48.86051,2.34237],[48.8605,2.34239],[48.86053,2.3424],[48.86054,2.34243],[48.86054,2.34244],[48.86063,2.34247],[48.86069,2.3425],[48.86088,2.34253],[48.86093,2.34254],[48.86093,2.34254],[48.86108,2.34255],[48.86125,2.34255],[48.8613,2.34255],[48.86131,2.34254],[48.86131,2.34254],[48.86132,2.34253],[48.86133,2.34253],[48.86133,2.34253],[48.86133,2.34251],[48.86133,2.34248],[48.86136,2.34247],[48.86137,2.34247],[48.86138,2.34246],[48.86139,2.34246],[48.8614,2.34246],[48.8614,2.34245],[48.86141,2.34244],[48.86142,2.34242],[48.86142,2.34241],[48.86145,2.3423],[48.86147,2.34222],[48.86149,2.34223],[48.8615,2.34223],[48.8615,2.34224],[48.8615,2.34224],[48.86151,2.34226],[48.86151,2.34226],[48.86151,2.34227],[48.86152,2.34228],[48.86152,2.34228],[48.86152,2.34228],[48.86152,2.34231],[48.86178,2.34243],[48.86211,2.34258],[48.86212,2.34256],[48.86213,2.34257],[48.86214,2.34257],[48.86214,2.34257],[48.86215,2.34257],[48.86215,2.34257],[48.86216,2.34256],[48.86216,2.34256],[48.86217,2.34255],[48.86217,2.34254],[48.86218,2.34254],[48.86218,2.34253],[48.86218,2.34252],[48.86219,2.34249],[48.8622,2.3425],[48.86222,2.34251],[48.86224,2.34252],[48.86226,2.34243],[48.86229,2.34245],[48.8623,2.34245],[48.86238,2.34249],[48.86241,2.34251],[48.86248,2.34255],[48.86247,2.34262],[48.86245,2.34279],[48.86247,2.34289],[48.86248,2.34299],[48.86249,2.34303],[48.8625,2.34302],[48.8625,2.34301],[48.86251,2.34303],[48.86251,2.34305],[48.86253,2.34309],[48.86254,2.34312],[48.86256,2.34315],[48.86257,2.34318],[48.86259,2.3432],[48.86261,2.34323],[48.86263,2.34326],[48.86266,2.34328],[48.86268,2.3433],[48.86271,2.34331],[48.86274,2.34332],[48.86277,2.34333],[48.86279,2.34334],[48.86282,2.34334],[48.86284,2.34334],[48.86286,2.34333],[48.86288,2.34333],[48.8629,2.34332],[48.86292,2.34331],[48.86294,2.3433],[48.86296,2.34329],[48.86298,2.34327],[48.86299,2.34326],[48.863,2.34325],[48.86302,2.34324],[48.86303,2.34322],[48.86304,2.34321],[48.86306,2.34319],[48.86307,2.34319],[48.86313,2.34309],[48.86317,2.34301],[48.86321,2.34293],[48.86337,2.34302],[48.8634,2.34301],[48.86344,2.34298],[48.86354,2.34302],[48.86354,2.34302],[48.86355,2.34303],[48.86357,2.34303],[48.86359,2.34305],[48.86364,2.34289],[48.86368,2.34288],[48.86372,2.34296],[48.86372,2.34297],[48.86367,2.34298],[48.86362,2.34314],[48.86363,2.34315],[48.86361,2.3432],[48.86363,2.34321],[48.86363,2.34323],[48.86362,2.34325],[48.86359,2.34323],[48.86357,2.34332],[48.86359,2.34334],[48.86359,2.34336],[48.86357,2.34344],[48.86354,2.34352],[48.86353,2.34359],[48.86352,2.34359],[48.8635476,2.3436112]],"d":678,"l":"Samaritaine → Beef Club"}],"facts":[["Adresse","8 rue Coquillière, 1er"],["Formules","25 € rumsteck, 29 € contre-filet, 37 € filet (Angus)"],["Servi avec","Sauce verte maison, salade, purée, frites à volonté"],["Halal","Signalé par des créateurs et YumSpot, rien sur le site du resto : appelle et demande le certificat"],["Horaires","12h à 23h en continu"],["Avis Google","4,7/5 sur 594 avis, chiffre affiché par le resto"]],"alt":["Pas de certificat au téléphone","Va chez Taem (14 rue Popincourt, 11e) : entrecôte halal à volonté à 29,90 € selon TikTok. Appelle aussi, un annuaire la donne fermée."],"links":[["Appeler (halal)","tel:+33142336793"],["Réserver","https://bookings.zenchef.com/results?rid=372306&pid=1001"],["La carte","https://beefclubandco.com/"],["Avis halal","https://yumspot.app/fr/resto/paris/beef-club-et-co"]]},{"id":"vero","t":"21h00","ico":"umb","color":"#0f8b8d","ll":L.vero,"name":"Galerie Véro-Dodat","sub":"Passage couvert de 1826, sur le chemin du métro · 10 min","segs":[{"k":"w","p":[[48.8635476,2.3436112],[48.86352,2.34359],[48.86353,2.34359],[48.86354,2.34352],[48.86357,2.34344],[48.86359,2.34336],[48.86359,2.34334],[48.86357,2.34332],[48.86359,2.34323],[48.86362,2.34325],[48.86363,2.34323],[48.86363,2.34321],[48.86361,2.3432],[48.86363,2.34315],[48.86362,2.34314],[48.86367,2.34298],[48.86372,2.34297],[48.86372,2.34296],[48.86368,2.34288],[48.86369,2.34287],[48.8637,2.34286],[48.86371,2.34284],[48.86373,2.34282],[48.86371,2.34278],[48.8637,2.34277],[48.8637,2.34276],[48.8637,2.34275],[48.8637,2.34274],[48.8637,2.34273],[48.8637,2.34272],[48.8637,2.34271],[48.86371,2.34269],[48.86371,2.34268],[48.86372,2.34267],[48.86369,2.34265],[48.86368,2.34265],[48.86367,2.34264],[48.86366,2.34263],[48.86367,2.34261],[48.86368,2.3426],[48.86375,2.3425],[48.86377,2.34248],[48.86377,2.34246],[48.86378,2.34244],[48.86378,2.34243],[48.86378,2.34242],[48.86377,2.34241],[48.86376,2.34239],[48.86375,2.34239],[48.86356,2.3423],[48.86313,2.34208],[48.86313,2.34208],[48.86313,2.34205],[48.86315,2.34197],[48.86317,2.3419],[48.86315,2.34188],[48.86314,2.34187],[48.86314,2.34187],[48.86313,2.34186],[48.86313,2.34185],[48.86312,2.34184],[48.86312,2.34183],[48.86312,2.34182],[48.86311,2.34181],[48.86311,2.34179],[48.86311,2.34178],[48.86311,2.34177],[48.86308,2.34176],[48.86303,2.34173],[48.86304,2.34172],[48.86304,2.34172],[48.86304,2.34171],[48.86304,2.3417],[48.86305,2.34169],[48.86305,2.34168],[48.86305,2.34167],[48.86305,2.34166],[48.86305,2.34165],[48.86305,2.34164],[48.86304,2.34163],[48.86304,2.34162],[48.86304,2.34161],[48.86304,2.34157],[48.86306,2.3415],[48.86306,2.34147],[48.86299,2.34138],[48.86294,2.3413],[48.86276,2.34095],[48.86265,2.34073],[48.86264,2.34071],[48.86265,2.34068],[48.86281,2.34022],[48.8628159,2.3402173]],"d":366,"l":"Beef Club → Véro-Dodat"}],"facts":[["Horaires","Lundi à samedi, 7h à 22h"],["Entrée","Libre"]],"links":[["Infos","https://parisjetaime.com/culture/galerie-vero-dodat-p1579"]]},{"id":"glace","t":"21h30","ico":"spark","color":"#1d4ed8","ll":L.gp,"photo":"https://etc8auxhgaiydu6q.public.blob.vercel-storage.com/events/grand-palais-des-glaces-2026-patinoire/detail.jpg","cap":"Nocturne au Grand Palais, photo Fugace","name":"Patinoire sous la verrière du Grand Palais","sub":"Nocturne de 20h à tard · 39 € par personne","segs":[{"k":"w","p":[[48.8628159,2.3402173],[48.86281,2.34022],[48.86299,2.33971],[48.86301,2.33966],[48.86298,2.33959],[48.86295,2.33958],[48.86293,2.33957],[48.86294,2.33953],[48.86295,2.33948],[48.86296,2.33941],[48.86297,2.33936],[48.86298,2.33932],[48.86311,2.33853],[48.86311,2.33851],[48.8631,2.3385],[48.8631,2.33848],[48.86311,2.33845],[48.86312,2.33843],[48.86312,2.33841],[48.86281,2.33823],[48.86258,2.3381],[48.86257,2.33809],[48.86257,2.33807],[48.86264,2.33781],[48.86271,2.33757],[48.8627,2.33757],[48.86265,2.33754],[48.86261,2.33751],[48.86259,2.3375],[48.86263,2.33736],[48.86262,2.33736],[48.86263,2.33732],[48.86264,2.33728],[48.86265,2.33724],[48.86264,2.33724],[48.86263,2.33723],[48.86248,2.33715],[48.86241,2.3371],[48.86232,2.33704],[48.86229,2.33702],[48.86228,2.337],[48.86239,2.33667],[48.86239,2.33665],[48.8624,2.33663],[48.86241,2.33661],[48.8624,2.3366]],"d":367,"l":"Véro-Dodat → métro Palais Royal"},{"k":"m","lines":["1"],"p":[[48.8624,2.3366],[48.8678,2.3141]],"l":"Palais Royal → Champs-Élysées Clemenceau, 3 stations"},{"k":"w","p":[[48.8678,2.3141],[48.86783,2.31412],[48.86788,2.31396],[48.86804,2.31347],[48.86794,2.31341],[48.86794,2.3134],[48.86793,2.31339],[48.86784,2.31333],[48.86783,2.31332],[48.86775,2.31327],[48.86775,2.31328],[48.86766,2.31322],[48.86759,2.31317],[48.86745,2.31307],[48.86739,2.31303],[48.8674,2.31293],[48.86741,2.31281],[48.86741,2.31273],[48.86742,2.31264],[48.86742,2.31254],[48.86741,2.31244],[48.8674,2.31233],[48.86739,2.31223],[48.86738,2.31214],[48.86736,2.31204],[48.86732,2.31186],[48.8673,2.31187],[48.86727,2.31189],[48.86722,2.31192],[48.86721,2.31193],[48.8672,2.31187],[48.86717,2.31185],[48.86706,2.31176],[48.86704,2.3118],[48.86702,2.31184],[48.86699,2.31187],[48.86697,2.3119],[48.86694,2.31191],[48.86691,2.31192],[48.86688,2.31193],[48.86685,2.31192],[48.86682,2.31191],[48.86679,2.31189],[48.86676,2.31186],[48.86674,2.31184],[48.86673,2.31182],[48.86671,2.31185],[48.8667,2.31201],[48.8661614,2.3122229]],"d":313,"l":"Métro → Grand Palais"}],"facts":[["Billets","En ligne uniquement, à prendre avant de partir"],["Compris","Les patins (25 au 50)"],["Obligatoire","Des gants : prends les tiens"],["Fin","1h ou 2h selon les sources, regarde ton billet"]],"alt":["Pas envie de patiner ou complet","Arcade La Tête dans les Nuages, 5 boulevard des Italiens, ou un film à l'UGC des Halles. Les deux sont dans Explorer."],"links":[["Billets","https://legrandpalaisdesglaces.fr/en/"],["Dates et tarifs","https://fugace.media/rendez-vous/grand-palais-des-glaces"]]},{"id":"retour","t":"23h15","ico":"metro","color":"#5f6673","ll":L.parking,"name":"Retour à la voiture","sub":"Métro 1 jusqu'à Châtelet","segs":[{"k":"w","p":[[48.8661614,2.3122229],[48.8667,2.31201],[48.8667,2.31201],[48.86671,2.31185],[48.86673,2.31182],[48.86674,2.31184],[48.86676,2.31186],[48.86679,2.31189],[48.86682,2.31191],[48.86685,2.31192],[48.86688,2.31193],[48.86691,2.31192],[48.86694,2.31191],[48.86697,2.3119],[48.86699,2.31187],[48.86702,2.31184],[48.86704,2.3118],[48.86706,2.31176],[48.86717,2.31185],[48.8672,2.31187],[48.86721,2.31193],[48.86722,2.31192],[48.86727,2.31189],[48.8673,2.31187],[48.86732,2.31186],[48.86736,2.31204],[48.86738,2.31214],[48.86739,2.31223],[48.8674,2.31233],[48.86741,2.31244],[48.86742,2.31254],[48.86742,2.31264],[48.86741,2.31273],[48.86741,2.31281],[48.8674,2.31293],[48.86739,2.31303],[48.86745,2.31307],[48.86759,2.31317],[48.86766,2.31322],[48.86775,2.31328],[48.86775,2.31327],[48.86783,2.31332],[48.86784,2.31333],[48.86793,2.31339],[48.86794,2.3134],[48.86794,2.31341],[48.86804,2.31347],[48.86788,2.31396],[48.86783,2.31412],[48.8678,2.3141]],"d":313,"l":"Grand Palais → métro Clemenceau"},{"k":"m","lines":["1"],"p":[[48.8678,2.3141],[48.8586,2.347]],"l":"Clemenceau → Châtelet, 5 stations"},{"k":"w","p":[[48.8586,2.347],[48.85858,2.34722],[48.85868,2.34724],[48.85872,2.34725],[48.85876,2.34719],[48.85878,2.34721],[48.8588,2.34722],[48.85883,2.34724],[48.85886,2.34726],[48.85888,2.34728],[48.85891,2.34729],[48.85899,2.34727],[48.85906,2.34723],[48.85924,2.34707],[48.85933,2.34697],[48.85934,2.34695],[48.85936,2.34696],[48.8594,2.34706],[48.85942,2.34712],[48.85944,2.34712],[48.85963,2.34696],[48.8597,2.3469],[48.86015,2.3465],[48.8601592,2.3465258]],"d":203,"l":"Châtelet → parking"}],"facts":[["Val d'Europe","Vers 0h15 par l'A4"],["Si tu as pris le RER","Dernier RER A vers minuit et demi : vérifie l'heure exacte sur Île-de-France Mobilités"]]}];
+STOPS.forEach(st => {
+  const park = st.id === "parking", dep = st.id === "depart";
+  if (park || dep) st.nav = null;
+});
+const BIG = "https://etc8auxhgaiydu6q.public.blob.vercel-storage.com/events/grand-palais-des-glaces-2026-patinoire/detail.jpg";
 const HALAL = "Halal selon l'enseigne et les avis, à confirmer sur place";
 const SPOTS = [
-  { id: "choiseul", cat: "abri", name: "Passage Choiseul", sub: "Passage couvert du 2e, avec la première boutique Fioko", addr: "Passage Choiseul, 2e", ll: L.choiseul, photo: "choiseul", feat: ["À l'abri de la pluie", "Le passage couvert où tout a commencé pour Fioko"] },
-  { id: "junk", cat: "manger", name: "Junk Opéra", sub: "Smash burger halal, le plus viral de Paris · 12h-22h30", addr: "9 rue Danielle Casanova, 1er", ll: [48.8676638, 2.3328630], photo: "junk",
-    facts: [["Halal", "Viande halal selon l'enseigne (pas de certificat affiché)"], ["Horaires", "Tous les jours 12h à 22h30"], ["En ce moment", "Smash burger au caviar jusqu'au 31 décembre"], ["Avec", "Tenders panko et cookies maison"]] },
-  { id: "delambre", cat: "manger", name: "The Delambre Bakery", sub: "Cookies géants, à 1 min de Fioko · 4 €", addr: "62 rue de la Chaussée d'Antin, 9e", ll: [48.8751151, 2.3324503], photo: "delambre",
-    facts: [["Le cookie", "Environ 120 g, 4 €, 2e des classements TikTok"]] },
-  { id: "puffy", cat: "manger", name: "Puffy Cookies", sub: "Le cookie n°1 des classements TikTok · 3,50 €", addr: "65 rue Condorcet, 9e", ll: [48.8802896, 2.3413339], photo: "puffy",
-    facts: [["Le cookie", "Environ 130 g, 3,50 €, très moelleux"]] },
-  { id: "popeyes", cat: "manger", name: "Popeyes République", sub: "Poulet frit et tenders · poulet halal depuis juin 2025", addr: "15 place de la République, 3e", ll: [48.8673441, 2.3627982], photo: "popeyes",
-    facts: [["Halal", "Tout le poulet certifié halal depuis juin 2025, sauf 3 recettes au bacon (porc) : évite-les"], ["Métro", "République (lignes 3, 5, 8, 9, 11)"]] },
-  { id: "chik", cat: "manger", name: "Chik'Chill", sub: "Poulet frit du chef Mohamed Cheikh · halal · 10-15 €", addr: "43 rue Saint-Denis, 1er (Châtelet)", ll: [48.8592089, 2.3477928], photo: "chik",
-    facts: [["Halal", HALAL], ["Spécialité", "Tenders ultra croustillants, sauces maison, ouvert 7j/7"]] },
-  { id: "gumbo", cat: "manger", name: "Gumbo Yaya", sub: "Poulet frit et gaufres · halal · 10-15 €", addr: "3 rue Charles Robin, 10e", ll: [48.8771983, 2.3699986], photo: "gumbo",
-    facts: [["Halal", HALAL], ["Spécialité", "Fried chicken et waffle burger"]] },
-  { id: "junkb", cat: "manger", name: "Junk Bercy", sub: "Même smash, pratique si vous vous garez dans le 12e", addr: "23 cour Saint-Émilion, 12e", ll: [48.8329361, 2.3861950], photo: "junkb",
-    facts: [["Halal", "Viande halal selon l'enseigne (pas de certificat affiché)"], ["Métro", "Cour Saint-Émilion (ligne 14)"]] },
-  { id: "butcher", cat: "manger", name: "Le Butcher", sub: "Le choix d'origine · burger halal affiché", addr: "15 rue Godot de Mauroy, 9e", ll: L.butcher, photo: "butcher",
-    facts: [["Halal", "Affiché 100 % halal : appelle pour confirmer"], ["Avis", "4,3/5 sur plus de 1 400 avis"]] },
-  { id: "disco", cat: "manger", name: "Disco Burgers", sub: "9,4/10 TheFork · halal · environ 17 €", addr: "26 rue de Douai, 9e", ll: [48.8824635, 2.3330683], photo: "disco", facts: [["Halal", HALAL]] },
-  { id: "cleo", cat: "manger", name: "Chez Cléopâtre", sub: "Kebab et burgers · 4,8/5", addr: "46 rue Condorcet, 9e", ll: [48.8802674, 2.3435463], photo: "cleo", facts: [["Halal", HALAL]] },
-  { id: "arc", cat: "lumieres", name: "Arc de Triomphe", sub: "En haut des Champs illuminés", addr: "Place Charles-de-Gaulle, 8e", ll: L.arc, photo: "arc" },
-  { id: "tuileries", cat: "lumieres", name: "Tuileries", sub: "Marché de Noël et grande roue, jusqu'au 3 janvier", addr: "Jardin des Tuileries, 1er", ll: L.tuileries, photo: "tuileries" },
-  { id: "faubourg", cat: "lumieres", name: "Faubourg Saint-Honoré", sub: "Rue illuminée depuis le 15 novembre", addr: "Rue du Faubourg-Saint-Honoré, 8e", ll: L.elysee, photo: "faubourg" },
-  { id: "vendome", cat: "lumieres", name: "Place Vendôme", sub: "8 sapins géants autour de la colonne", addr: "Place Vendôme, 1er", ll: L.vendome, photo: "vendome" }
+  { id: "taem", cat: "manger", name: "Taem", sub: "Entrecôte halal à volonté, 29,90 € selon TikTok", addr: "14 rue Popincourt, 11e", ll: L.taem,
+    facts: [["Attention", "Appelle avant : un annuaire la donne fermée"]], links: [["Appeler", "tel:+33173773874"], ["La vidéo", "https://www.tiktok.com/@onmangequoi.fr/video/7518088191858052374"]] },
+  { id: "chik", cat: "manger", name: "Chik'Chill", sub: "Poulet frit du chef Mohamed Cheikh · 10 à 15 €", addr: "43 rue Saint-Denis, 1er", ll: [48.8592089, 2.3477928], photo: "chik", facts: [["Halal", HALAL]] },
+  { id: "junk", cat: "manger", name: "Junk Opéra", sub: "Smash burger halal · 12h à 22h30", addr: "9 rue Danielle Casanova, 1er", ll: [48.8676638, 2.3328630], photo: "junk", facts: [["Halal", HALAL]] },
+  { id: "forum", cat: "abri", name: "Forum des Halles", sub: "Sous la Canopée, grand sapin, à côté du parking", addr: "101 rue Berger, 1er", ll: L.forum },
+  { id: "vivienne", cat: "abri", name: "Galerie Vivienne", sub: "La plus belle galerie couverte, jusqu'à 21h30 environ", addr: "4 rue des Petits Champs, 2e", ll: L.vivienne },
+  { id: "choiseul", cat: "abri", name: "Passage Choiseul", sub: "Deux boutiques Fioko, jusqu'à 19h", addr: "Passage Choiseul, 2e", ll: L.choiseul, photo: "choiseul" },
+  { id: "arcade", cat: "jouer", name: "La Tête dans les Nuages", sub: "Grande salle d'arcade, ouverte tard", addr: "5 boulevard des Italiens, 2e", ll: L.arcade, facts: [["Horaires du lundi", "À vérifier sur Google Maps"]] },
+  { id: "ugc", cat: "jouer", name: "UGC Ciné Cité Les Halles", sub: "Cinéma sous le Forum, séances du soir", addr: "7 place de la Rotonde, 1er", ll: L.ugc }
 ];
-const CATS = [["all", "Tout", ""], ["manger", "Manger", SV.fork], ["abri", "À l'abri", SV.umb], ["lumieres", "Lumières", SV.spark]];
+const CATS = [["all", "Tout", ""], ["manger", "Manger", SV.fork], ["abri", "À l'abri", SV.umb], ["jouer", "Jouer", SV.star]];
 
 /* ---------- État ---------- */
 let S = { done: {}, skip: {}, todo: {}, open: null, cat: "all", sel: null };
-try { Object.assign(S, JSON.parse(localStorage.getItem("paris22v2") || "{}"), { cat: "all", sel: null }); } catch (e) {}
-const save = () => { try { localStorage.setItem("paris22v2", JSON.stringify({ done: S.done, skip: S.skip, todo: S.todo, open: S.open })); } catch (e) {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem("paris28v1") || "{}"), { cat: "all", sel: null }); } catch (e) {}
+const save = () => { try { localStorage.setItem("paris28v1", JSON.stringify({ done: S.done, skip: S.skip, todo: S.todo, open: S.open })); } catch (e) {} };
 const clone = o => JSON.parse(JSON.stringify(o));
 let PLAN = null;
-try { PLAN = JSON.parse(localStorage.getItem("paris22plan") || "null"); } catch (e) {}
+try { PLAN = JSON.parse(localStorage.getItem("paris28plan") || "null"); } catch (e) {}
 if (!Array.isArray(PLAN) || !PLAN.length) PLAN = clone(STOPS);
-const savePlan = () => { try { localStorage.setItem("paris22plan", JSON.stringify(PLAN, (k, v) => k[0] === "_" ? undefined : v)); } catch (e) {} };
+const savePlan = () => { try { localStorage.setItem("paris28plan", JSON.stringify(PLAN, (k, v) => k[0] === "_" ? undefined : v)); } catch (e) {} };
 const $ = s => document.querySelector(s);
+const src = p => /^https?:/.test(p) ? p : `img/${p}.jpg`;
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
+/* Parcours reçu par lien : on ne reprend que des champs connus, et les liens seulement depuis le parcours d'origine. */
+if (location.hash.startsWith("#p=")) {
+  try {
+    const d = JSON.parse(unb64(location.hash.slice(3)));
+    if (Array.isArray(d) && d.length && d.length < 40 && confirm("Remplacer ton parcours par celui qu'on t'envoie ?")) {
+      PLAN = d.map((x, i) => {
+        const o = STOPS.find(s => s.id === x.id), ll = Array.isArray(x.ll) && x.ll.every(Number.isFinite) ? x.ll : null;
+        if (o && o.name === x.name) return Object.assign(clone(o), { t: String(x.t) });
+        return { id: "r" + i, t: String(x.t), ico: "pin", name: String(x.name), sub: String(x.sub || ""), ll, facts: [] };
+      });
+      savePlan();
+    }
+  } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+}
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tMin = t => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/.exec(t || ""); return m ? +m[1] * 60 + +(m[2] || 0) : 0; };
 const tFmt = m => { m = ((m % 1440) + 1440) % 1440; return Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
@@ -391,7 +375,7 @@ const near = (a, b) => !!(a && b) && hav(a, b) < 25;
 const cur = () => PLAN.find(s => !S.done[s.id] && !S.skip[s.id]);
 const wxCode = c => c === 0 ? "Dégagé" : c === 1 ? "Peu nuageux" : c === 2 ? "Éclaircies" : c === 3 ? "Couvert" : c >= 80 ? "Averses" : c >= 61 ? "Pluie" : "Variable";
 const trMin = p => Math.round(12 + pathLen(p) / 1000 * 3);
-const segRow = s => s.k === "w" ? `<div><span class="ln w">à pied</span><span>${esc(s.l)} · ${walkMin(s.p)} min</span></div>`
+const segRow = s => s.k === "w" ? `<div><span class="ln w">à pied</span><span>${esc(s.l)} · ${s.d ? Math.max(1, Math.round(s.d / 75)) + " min, " + fmt(s.d) : walkMin(s.p) + " min"}</span></div>`
   : s.k === "t" ? `<div><span class="ln w">métro</span><span>${esc(s.l)} · ${fmt(pathLen(s.p))}, environ ${trMin(s.p)} min. Itinéraire exact dans Google Maps</span></div>`
   : `<div>${s.lines.map(ln).join("")}<span>${esc(s.l)}</span></div>`;
 
@@ -419,17 +403,34 @@ function layout() {
 }
 
 /* ---------- Parcours ---------- */
+const DAY = "2026-12-28";
+const todayP = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
+const nowMin = () => tMin(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }).format(new Date()).replace(":", "h"));
+function liveCard(c) {
+  if (!c) return "";
+  let t = `Prochaine : ${c.name}`, s = `Prévue à ${c.t}`;
+  if (todayP() === DAY) {
+    const d = tMin(c.t) - nowMin(), f = PLAN.find(x => x.id === "fioko");
+    s = d > 0 ? `Dans ${d >= 60 ? Math.floor(d / 60) + " h " + String(d % 60).padStart(2, "0") : d + " min"}, à ${c.t}` : d === 0 ? "C'est l'heure" : `Prévue il y a ${-d} min`;
+    const left = 19 * 60 - nowMin();
+    if (f && !S.done.fioko && !S.skip.fioko && left > 0 && left <= 90) s += `. Fioko ferme dans ${left} min`;
+  }
+  return `<div class="live"><div class="tx"><b>${esc(t)}</b><span>${esc(s)}</span></div><button data-late="1">Retard +15</button></div>`;
+}
+const linkBtns = l => l && l.length ? `<div class="btns">${l.map(([n, u]) => `<a class="btn soft" href="${esc(u)}" ${u.startsWith("tel:") ? "" : 'target="_blank" rel="noopener"'}>${esc(n)}</a>`).join("")}</div>` : "";
 function renderPlan() {
-  const c = cur(), w = WX.hours.find(x => x.h === 15), rain = Math.max(...WX.hours.filter(x => x.h >= 13 && x.h <= 22).map(x => x.pr));
-  const first = PLAN.find(s => s.ll) || PLAN[0], last = PLAN[PLAN.length - 1];
-  let h = `<div class="hero"><img src="img/hero.jpg" alt="Les arbres illuminés des Champs-Élysées"><span class="credit">Photo Wikimedia Commons</span><div class="in"><h1>Ma journée</h1><p>${first.t} – ${last.t} · ${w.t}° · ${rain === 0 ? "pas de pluie prévue" : "pluie possible"}</p></div></div><div class="sheet">`;
+  const c = cur(), w = WX.hours.find(x => x.h === 18);
+  const first = PLAN[0], last = PLAN[PLAN.length - 1];
+  let h = `<div class="hero"><img src="${BIG}" alt="Patineurs sous la verrière du Grand Palais"><span class="credit">Photo Fugace</span><div class="in"><h1>Ce soir à Paris</h1><p>Lundi 28 · ${first.t} – ${last.t} · ${w.t}°, presque tout à l'abri</p></div></div><div class="sheet">${liveCard(c)}`;
   PLAN.forEach(st => {
     const cls = [S.done[st.id] ? "done" : "", S.skip[st.id] ? "skip" : "", c && c.id === st.id ? "now" : "", S.open === st.id ? "open" : ""].join(" ");
     const nv = st._nav, facts = st.facts || [];
     h += `<div class="step ${cls}" id="s-${st.id}">
-      <div class="row" role="button" tabindex="0" data-open="${st.id}" aria-expanded="${S.open === st.id}"><span class="t">${st.t}</span><span class="rail"><i></i></span><span class="ico">${icoH(st.ico)}</span><span><span class="ttl">${esc(st.name)}</span><span class="sub" style="display:block">${esc(st.sub)}</span></span><span class="chk" role="checkbox" tabindex="0" aria-checked="${!!S.done[st.id]}" aria-label="Marquer comme fait" data-done="${st.id}">${SV.check}</span></div>
+      <div class="row" role="button" tabindex="0" data-open="${st.id}" aria-expanded="${S.open === st.id}"><span class="t">${st.t}</span><span class="ico" style="--c:${st.color || "#1e3a8a"}">${icoH(st.ico)}</span><span><span class="ttl">${esc(st.name)}</span><span class="sub" style="display:block">${esc(st.sub)}</span></span><span class="chk" role="checkbox" tabindex="0" aria-checked="${!!S.done[st.id]}" aria-label="Marquer comme fait" data-done="${st.id}">${SV.check}</span></div>
+      ${st.photo ? `<button class="thumb" data-open="${st.id}" aria-label="Détails : ${esc(st.name)}"><img src="${src(st.photo)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>` : ""}
       <div class="more">
-        ${st.photo ? `<div class="ph"><img src="img/${st.photo}.jpg" alt="${esc(st.cap || st.name)}" loading="lazy">${st.cap ? `<span>${esc(st.cap)}</span>` : ""}</div>` : ""}
+        ${st.photo ? `<div class="ph"><img src="${src(st.photo)}" alt="${esc(st.cap || st.name)}" loading="lazy">${st.cap ? `<span>${esc(st.cap)}</span>` : ""}</div>` : ""}
+        ${linkBtns(st.links)}
         ${st._segs ? `<div class="legs">${st._segs.map(segRow).join("")}</div>` : ""}
         ${facts.length ? `<div class="facts">${facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>` : ""}
         ${nv ? `<div class="btns"><a class="btn" href="${nv.g}" target="_blank" rel="noopener">${SV.nav}Google Maps</a><a class="btn soft" href="${nv.a}" target="_blank" rel="noopener">Plans</a></div>` : ""}
@@ -437,11 +438,18 @@ function renderPlan() {
         <div class="btns" style="gap:16px"><button class="edit-l" data-edit="${st.id}">Modifier</button>${st.ll ? `<button class="lnk" data-map="${st.id}">Voir sur la carte</button>` : ""}<button class="lnk" data-skip="${st.id}" style="margin-left:auto;color:var(--muted)">${S.skip[st.id] ? "Remettre" : "Passer"}</button></div>
       </div></div>`;
   });
-  h += `<div class="addbar"><button class="btn soft" data-addstep="1">+ Ajouter une étape</button></div>
-  ${c ? `<div class="cta"><button class="btn sage" data-done="${c.id}">${SV.check}Marquer comme terminée</button></div>` : `<p class="note" style="text-align:center;padding:14px">Journée terminée, bon retour !</p>`}</div>
-  <div class="wrap" style="margin-top:12px"><p class="note">Touche une étape puis « Modifier » pour changer l'heure, le lieu ou la remplacer par une adresse d'Explorer. Durées à pied estimées à vol d'oiseau.</p>
-  <button class="lnk" data-reset="1" style="align-self:flex-start;color:var(--muted)">Revenir au parcours d'origine</button></div>`;
+  h += `<div class="addbar"><button class="btn soft" data-addstep="1">+ Ajouter une étape</button><button class="btn soft" data-share="1">Envoyer le parcours</button></div>
+  ${c ? `<div class="cta"><button class="btn sage" data-done="${c.id}">${SV.check}Marquer comme terminée</button></div>` : `<p class="note" style="text-align:center;padding:14px">Soirée terminée, bon retour !</p>`}</div>
+  <div class="wrap" style="margin-top:12px"><button class="lnk" data-reset="1" style="align-self:flex-start;color:var(--muted)">Revenir au parcours d'origine</button></div>`;
   const v = $("#v-plan"), y = v.scrollTop; v.innerHTML = h; v.scrollTop = y;
+}
+async function share() {
+  const data = PLAN.map(s => ({ id: s.id, t: s.t, name: s.name, sub: s.sub, ll: s.ll }));
+  const url = APP_URL + "#p=" + b64(JSON.stringify(data));
+  try {
+    if (navigator.share) await navigator.share({ title: "Notre soirée à Paris", url });
+    else { await navigator.clipboard.writeText(url); alert("Lien copié"); }
+  } catch (e) {}
 }
 
 /* ---------- Carte satellite (MapLibre + imagerie Esri, limitée à Paris) ---------- */
@@ -461,14 +469,14 @@ function initMap() {
   if (map) { map.resize(); return; }
   if (!window.maplibregl) return fallback();
   const t = setTimeout(() => { if (!mapOK) fallback(); }, 15000);
-  map = new maplibregl.Map({ container: "map", style: SAT, center: [2.316, 48.8705], zoom: 13.7, pitch: 50, bearing: -22, minZoom: 11.5, maxZoom: 19, maxBounds: PARIS, renderWorldCopies: false, attributionControl: { compact: true } });
+  map = new maplibregl.Map({ container: "map", style: SAT, center: [2.333, 48.8625], zoom: 13.7, pitch: 50, bearing: -22, minZoom: 11.5, maxZoom: 19, maxBounds: PARIS, renderWorldCopies: false, attributionControl: { compact: true } });
   map.on("load", () => {
     mapOK = true; clearTimeout(t);
     map.addSource("route", { type: "geojson", data: routeGeo() });
     map.addLayer({ id: "r-case", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 8, "line-opacity": .9 } });
     map.addLayer({ id: "r-walk", type: "line", source: "route", filter: ["==", ["get", "k"], "w"], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "c"], "line-width": 4, "line-dasharray": [0.2, 1.8] } });
     map.addLayer({ id: "r-metro", type: "line", source: "route", filter: ["!=", ["get", "k"], "w"], layout: { "line-cap": "round" }, paint: { "line-color": ["get", "c"], "line-width": 5 } });
-    [[L.staug, "Saint-Augustin"], [L.cda, "Chaussée d'Antin"], [L.madeleine, "Madeleine"], [L.concorde, "Concorde"], [L.fdr, "F. D. Roosevelt"]].forEach(([ll, n]) => {
+    [[L.palais, "Palais Royal"], [L.clem, "Clemenceau"], [L.chatelet, "Châtelet"]].forEach(([ll, n]) => {
       const el = document.createElement("div"); el.className = "st"; el.innerHTML = `<i>M</i>${esc(n)}`;
       new maplibregl.Marker({ element: el, anchor: "left", offset: [-9, 0] }).setLngLat([ll[1], ll[0]]).addTo(map);
     });
@@ -516,8 +524,8 @@ function renderExplore() {
   if (feat) h += `<a class="feat" href="${gmaps(null, feat.ll, "transit")}" target="_blank" rel="noopener"><img src="img/${feat.photo}.jpg" alt="${esc(feat.name)}"><div class="gl"><div style="flex:1"><h2>${esc(feat.feat[0])}</h2><p>${esc(feat.feat[1])}</p></div><span class="go">${SV.arrow}</span></div></a>`;
   h += `<div class="grid">${rest.map(s => {
     const nr = nearest(s.ll), inPlan = PLAN.some(p => near(p.ll, s.ll) && p.name.toLowerCase().includes(s.name.toLowerCase().replace(/^(le|the) /, "").split(" ")[0]));
-    return `<article class="tile"><div class="im"><img src="img/${s.photo}.jpg" alt="${esc(s.name)}" loading="lazy"></div><div class="bd"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></div><div class="ft"><span>${inPlan ? "Dans le parcours" : nr ? `${fmt(nr.d)} de l'étape ${nr.s._n}` : "Hors parcours"}</span><span style="display:flex;gap:6px"><a href="${gmaps(null, s.ll, "transit")}" target="_blank" rel="noopener" aria-label="Itinéraire vers ${esc(s.name)}">${SV.nav}</a><button class="add" data-add="${s.id}" aria-label="Ajouter ${esc(s.name)} au parcours">+</button></span></div></article>`;
-  }).join("")}</div><p class="note">Touche + pour ajouter une adresse au parcours ou remplacer une étape. Halal : enseignes et avis, à confirmer sur place. Photos Wikimedia Commons (illustrations pour les restaurants).</p></div>`;
+    return `<article class="tile"><div class="im">${s.photo ? `<img src="${src(s.photo)}" alt="${esc(s.name)}" loading="lazy">` : ({ manger: SV.fork, abri: SV.umb, jouer: SV.star })[s.cat]}</div><div class="bd"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span>${(s.links || []).map(([n, u]) => `<a class="lnk" href="${esc(u)}">${esc(n)}</a>`).join("")}</div><div class="ft"><span>${inPlan ? "Dans le parcours" : nr ? `${fmt(nr.d)} de l'étape ${nr.s._n}` : "Hors parcours"}</span><span style="display:flex;gap:6px"><a href="${gmaps(null, s.ll, "transit")}" target="_blank" rel="noopener" aria-label="Itinéraire vers ${esc(s.name)}">${SV.nav}</a><button class="add" data-add="${s.id}" aria-label="Ajouter ${esc(s.name)} au parcours">+</button></span></div></article>`;
+  }).join("")}</div><p class="note">Touche + pour ajouter une adresse au parcours ou remplacer une étape. Halal : enseignes et avis, à confirmer sur place. Photos d'illustration.</p></div>`;
   $("#v-explore").innerHTML = h;
 }
 
@@ -540,7 +548,7 @@ function drawEd() {
   ${st && !dep ? `<label class="opt"><input type="checkbox" id="ed-sh" ${e.shift ? "checked" : ""}>Décaler d'autant les étapes suivantes</label>` : ""}
   <div class="fld"><label for="ed-s">Détail</label><input type="text" id="ed-s" value="${esc(e.sub)}" placeholder="Adresse, durée, note"></div>
   ${dep ? "" : `
-  <div class="fld"><label>${st ? "Remplacer par une adresse d'Explorer" : "Choisir une adresse d'Explorer"}</label><div class="picks">${SPOTS.map(s => `<button class="pk" data-pick="${s.id}" aria-pressed="${e.spot === s.id}"><img src="img/${s.photo}.jpg" alt="" loading="lazy"><b>${esc(s.name)}</b></button>`).join("")}</div></div>
+  <div class="fld"><label>${st ? "Remplacer par une adresse d'Explorer" : "Choisir une adresse d'Explorer"}</label><div class="picks">${SPOTS.map(s => `<button class="pk" data-pick="${s.id}" aria-pressed="${e.spot === s.id}">${s.photo ? `<img src="${src(s.photo)}" alt="" loading="lazy">` : ""}<b>${esc(s.name)}</b></button>`).join("")}</div></div>
   <div class="fld"><label for="ed-q">Ou chercher une adresse, un lieu, un parking</label><div style="display:flex;gap:8px"><input type="search" id="ed-q" value="${esc(e.q || "")}" placeholder="Ex. parking Bastille" enterkeyhint="search"><button class="btn soft" id="ed-go" style="flex:none">Chercher</button></div>
   <div class="res" id="ed-res">${e.res.map((r, i) => `<button data-res="${i}" aria-pressed="${!!(e.ll && near(e.ll, r.ll))}">${esc(r.name)}<small>${esc(r.addr)}</small></button>`).join("")}</div></div>
   <p class="note">${e.ll ? "Sur la carte : " + esc(e.addr || e.name) : "Pas encore de lieu sur la carte."}</p>`}
@@ -555,7 +563,7 @@ function editStep(id) {
   openEd({ mode: "edit", id, time: tIn(st.t), name: st.name, sub: st.sub, ll: st.ll || null, addr: ad ? ad[1] : st.sub, spot: null, shift: true });
 }
 function addStep(spotId) {
-  const sp = SPOTS.find(s => s.id === spotId), c = cur(), base = c && c.id !== "depart" ? tMin(c.t) + 30 : 18 * 60;
+  const sp = SPOTS.find(s => s.id === spotId), c = cur(), base = c && c.id !== "depart" ? tMin(c.t) + 30 : 20 * 60;
   openEd({ mode: "add", time: tIn(tFmt(base)), name: sp ? sp.name : "", sub: sp ? sp.sub : "", ll: sp ? sp.ll : null, addr: sp ? sp.addr : "", spot: sp ? sp.id : null, shift: false });
 }
 async function geoSearch() {
@@ -572,10 +580,10 @@ async function geoSearch() {
 function applyPlace(st, e) {
   const sp = SPOTS.find(s => s.id === e.spot);
   st.ll = e.ll || null; st.segs = null; st.nav = null; st.alt = null;
-  st.photo = sp ? sp.photo : null; st.cap = sp ? (sp.cat === "manger" ? "Photo d'illustration" : sp.name) : null;
+  st.photo = sp && sp.photo || null; st.links = sp && sp.links || null; st.color = sp ? ({ manger: "#c2410c", abri: "#0f8b8d", jouer: "#8b5cf6" })[sp.cat] : null; st.cap = sp ? (sp.cat === "manger" ? "Photo d'illustration" : sp.name) : null;
   st.facts = sp && sp.facts ? clone(sp.facts) : [];
   const ad = e.addr || (sp && sp.addr); if (ad) st.facts.unshift(["Adresse", ad]);
-  if (st.id !== "parking") st.ico = sp ? ({ manger: "fork", lumieres: "spark", abri: "umb" }[sp.cat] || "pin") : "pin";
+  if (st.id !== "parking") st.ico = sp ? ({ manger: "fork", jouer: "star", abri: "umb" }[sp.cat] || "pin") : "pin";
 }
 function saveEd() {
   readEd(); const e = ED, name = (e.name || "").trim();
@@ -603,35 +611,18 @@ function refresh() {
 }
 
 /* ---------- Infos ---------- */
-const pkOrig = () => { const p = PLAN.find(s => s.id === "parking"); return !!p && near(p.ll, L.parking); };
-function parkCard() {
-  const p = PLAN.find(s => s.id === "parking");
-  if (p && pkOrig()) return "";
-  if (!p || !p.ll) return `<article class="card glass"><span class="k">Parking</span><p style="font-size:14px">Pas de parking dans le parcours. Ajoute-le depuis l'onglet Parcours : étape « Parking », Modifier, puis cherche l'adresse.</p></article>`;
-  return `<article class="card glass"><span class="k">Parking</span><b style="font-size:18px">${esc(p.name)}</b><p style="font-size:14px">${esc(p.sub)}</p>
-  ${(p.facts || []).length ? `<table>${p.facts.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>` : ""}
-  <p class="note">Tarifs et hauteur max : vérifie sur l'appli ou le site du parking.</p>
-  <div class="btns"><a class="btn" href="${gmaps(null, p.ll, "driving")}" target="_blank" rel="noopener">${SV.nav}Itinéraire voiture</a></div></article>`;
-}
 function renderInfo() {
-  const pick = [15, 17, 19, 20, 21].map(x => WX.hours.find(y => y.h === x)), rain = Math.max(...WX.hours.filter(x => x.h >= 13 && x.h <= 22).map(x => x.pr));
+  const pick = [17, 19, 21, 22, 23].map(x => WX.hours.find(y => y.h === x)).filter(Boolean);
+  const card = (t, body) => `<article class="card glass"><b style="font-size:18px">${t}</b>${body}</article>`;
+  const rows = r => `<table>${r.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`;
+  const a = (n, u) => `<a class="lnk" href="${u}" target="_blank" rel="noopener">${n}</a>`;
   $("#v-info").innerHTML = `<div class="wrap pad"><h1 class="big-t">Infos pratiques</h1>
-  <article class="card glass"><span class="k">Météo, mardi 22 décembre</span><div class="wxs">${pick.map(x => `<div><span class="note">${x.h}h</span><b>${x.t}°</b><span>${x.p} %</span><span class="note" style="font-size:11px">${wxCode(x.c)}</span></div>`).join("")}</div>
-  <p style="font-size:14px">${rain === 0 ? "Pas de pluie prévue" : rain + " mm de pluie prévus"} entre 13h et 22h. Nuit à ${WX.sunset}.</p><p class="note">Prévision Open-Meteo du ${WX.fetched}, à revérifier le matin.</p></article>
-  ${parkCard()}
-  <article class="card glass" ${pkOrig() ? "" : "hidden"}><span class="k">Parking</span><b style="font-size:18px">Saemes Saint-Augustin Bergson</b>
-  <table><tr><td>Adresse</td><td>18 rue de Laborde, 8e</td></tr><tr><td>Quart d'heure</td><td>1,25 €</td></tr><tr><td>3 heures</td><td>15 €</td></tr><tr><td>24 heures</td><td>45 €</td></tr><tr><td>Ta journée (14h30-20h45)</td><td>≈ 31 €</td></tr></table>
-  <p class="note">Grille officielle Saemes 2026. Pourquoi lui : ligne 9 directe vers les Galeries (2 stations) et les Champs-Élysées (3 stations), et moins cher que les parkings du boulevard (environ 41-44 € la journée).</p>
-  <div class="btns"><a class="btn" href="${gmaps(null, L.parking, "driving")}" target="_blank" rel="noopener">${SV.nav}Itinéraire voiture</a></div></article>
-  <article class="card glass"><span class="k">Horaires du mardi</span><table>
-  <tr><td>Fioko.shop Chaussée d'Antin</td><td>12h – 19h</td></tr><tr><td>Galeries Lafayette</td><td>10h – 20h30*</td></tr><tr><td>Marché de Noël</td><td>10h – 22h</td></tr><tr><td>Illuminations des Champs</td><td>17h – minuit</td></tr><tr><td>Le Butcher</td><td>à vérifier</td></tr></table><p class="note">*Relevé 2024. Horaires de sites tiers, à revérifier la veille.</p></article>
-  <article class="card glass"><span class="k">Métro</span><div class="legs" style="border:0;padding:0;background:none">
-  <div>${ln("9")}<span>Saint-Augustin → Chaussée d'Antin, 2 stations</span></div><div>${ln("8")}${ln("12")}<span>Madeleine → Concorde, 1 station</span></div><div>${ln("9")}<span>F. D. Roosevelt → Saint-Augustin, 3 stations</span></div></div>
-  <p class="note">4 trajets en métro : prends des tickets dans l'appli Île-de-France Mobilités ou au guichet.</p></article>
-  <article class="card glass"><span class="k">Avant de partir</span>
-  ${[["t1", "Regarder la météo du matin"], ["t2", "Appeler Le Butcher (halal, horaires)"], ["t3", "Acheter les tickets de métro"], ["t4", "Charger le téléphone"], ["t5", "Vérifier les horaires de Fioko et des Galeries"]].map(([id, l]) => `<button class="todo ${S.todo[id] ? "on" : ""}" data-todo="${id}"><span class="chk">${SV.check}</span><span>${l}</span></button>`).join("")}</article>
-  <article class="card glass"><span class="k">Installer sur l'iPhone</span><p style="font-size:14px">Ouvre l'appli dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</p><a class="lnk" href="${APP_URL}" target="_blank" rel="noopener">${esc(APP_URL.replace("https://", ""))}</a></article>
-  <p class="note">Fond de carte © OpenStreetMap, OpenFreeMap. Photos Wikimedia Commons.</p></div>`;
+  ${card("Météo ce soir", `<div class="wxs">${pick.map(x => `<div><span class="note">${x.h}h</span><b>${x.t}°</b><span>${x.p} %</span><span class="note" style="font-size:11px">${wxCode(x.c)}</span></div>`).join("")}</div><p class="note">${WX.live ? "Open-Meteo, mise à jour à l'ouverture." : "Open-Meteo, relevé dans la nuit du 27 au 28."}</p>`)}
+  ${card("Budget à deux", rows([["Parking", "≈ 32 €"], ["Dîner (2 × 25 à 37 €)", "50 à 74 €"], ["Patinoire", "78 €"], ["Métro", "4 tickets"], ["Total hors boissons et Smiski", "≈ 170 à 195 €"]]) + `<p class="note">Sans la patinoire : environ 80 à 105 €.</p>`)}
+  ${card("Fermetures du lundi", rows([["Fioko Beaubourg", "19h"], ["La Samaritaine", "20h"], ["Galerie Véro-Dodat", "22h"], ["Beef Club", "23h"], ["Grand Palais, patinoire", "1h ou 2h"]]) + `<p class="note">Relevés le 28/12 dans la nuit.</p>`)}
+  ${card("Avant de partir", [["t1", "Appeler le Beef Club : certificat halal"], ["t2", "Réserver la table pour 19h45"], ["t3", "Acheter les billets de patinoire"], ["t4", "Prendre des gants"], ["t5", "Tickets de métro sur Île-de-France Mobilités"]].map(([id, l]) => `<button class="todo ${S.todo[id] ? "on" : ""}" data-todo="${id}"><span class="chk">${SV.check}</span><span>${l}</span></button>`).join(""))}
+  ${card("Installer sur l'iPhone", `<p style="font-size:14px">Ouvre l'appli dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</p>${a("La journée du 22 décembre", "22.html")}`)}
+  <p class="note">Carte © Esri. Trajets © OpenStreetMap. Photos : Fugace, Beef Club & Co, Wikimedia Commons.</p></div>`;
 }
 
 /* ---------- Navigation et dock en verre liquide ---------- */
@@ -695,6 +686,8 @@ document.addEventListener("click", e => {
   }
   if ((el = t.closest("[data-edit]"))) return editStep(el.dataset.edit);
   if (t.closest("[data-addstep]")) return addStep(null);
+  if (t.closest("[data-share]")) return share();
+  if (t.closest("[data-late]")) { const c = cur(); if (c) { PLAN.forEach(s => { if (!S.done[s.id] && !S.skip[s.id] && tMin(s.t) >= tMin(c.t)) s.t = tFmt(tMin(s.t) + 15); }); savePlan(); refresh(); } return; }
   if ((el = t.closest("[data-add]"))) return addStep(el.dataset.add);
   if (t.closest("[data-reset]")) { if (confirm("Revenir au parcours d'origine ? Tes modifications seront effacées.")) { PLAN = clone(STOPS); S.done = {}; S.skip = {}; save(); savePlan(); refresh(); } return; }
   if ((el = t.closest("[data-done]"))) { e.stopPropagation(); const id = el.dataset.done; S.done[id] = !S.done[id]; if (S.done[id]) { delete S.skip[id]; if (S.open === id) S.open = null; } save(); renderPlan(); paintMarkers(); return; }
@@ -710,8 +703,12 @@ document.addEventListener("click", e => {
   if ((el = t.closest("#tilt")) && mapOK) { const flat = map.getPitch() > 10; map.easeTo({ pitch: flat ? 0 : 58, bearing: flat ? 0 : -22, duration: 900 }); el.textContent = flat ? "3D" : "2D"; }
 });
 document.addEventListener("keydown", e => { if (e.target.id === "ed-q" && e.key === "Enter") { e.preventDefault(); return geoSearch(); } if (ED && e.key === "Escape") return closeEd(); const el = e.target.closest && e.target.closest("[data-open],[data-done]"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); el.click(); } });
-const w17 = WX.hours.find(x => x.h === 17); $("#mwx").innerHTML = `${SV.cloud}${wxCode(w17.c)} ${w17.t}°`;
+function mapWx() { const w = WX.hours.find(x => x.h === 18); $("#mwx").innerHTML = `${SV.cloud}${wxCode(w.c)} ${w.t}°`; }
+mapWx();
 refresh();
+fetch(`https://api.open-meteo.com/v1/forecast?latitude=48.86&longitude=2.35&hourly=temperature_2m,precipitation_probability,weather_code&start_date=${DAY}&end_date=${DAY}&timezone=Europe%2FParis`)
+  .then(r => r.json()).then(d => { const x = d.hourly; WX = { live: true, hours: x.time.map((t, i) => ({ h: +t.slice(11, 13), t: Math.round(x.temperature_2m[i]), p: x.precipitation_probability[i], c: x.weather_code[i] })) }; mapWx(); renderPlan(); renderInfo(); }).catch(() => {});
+setInterval(() => { if (tab === "plan" && !ED && !document.hidden) renderPlan(); }, 60000);
 if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>

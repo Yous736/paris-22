@@ -1,6 +1,6 @@
 {
  "name": "Paris, mon parcours",
- "short_name": "Paris 22",
+ "short_name": "Paris",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
