@@ -1,11 +1,11 @@
 {
- "name": "Paris, mon parcours",
+ "name": "Paris",
  "short_name": "Paris",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#efeee9",
- "theme_color": "#efeee9",
+ "background_color": "#f4f4f2",
+ "theme_color": "#f4f4f2",
  "icons": [
   {
    "src": "icon-192.png",
@@ -17,6 +17,24 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any maskable"
+  }
+ ],
+ "description": "Tes sorties à Paris : parcours, trajets, parkings, adresses.",
+ "lang": "fr",
+ "id": "./",
+ "orientation": "portrait",
+ "shortcuts": [
+  {
+   "name": "Créer une sortie",
+   "url": "./#/assistant"
+  },
+  {
+   "name": "Trouver un parking",
+   "url": "./#/mobilite"
+  },
+  {
+   "name": "Carte",
+   "url": "./#/carte"
   }
  ]
 }
