@@ -267,6 +267,9 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
 .chat input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:16px;border:0;background:var(--bg)}
 body.chatting #v-plan{padding-bottom:65vh}
 .step.flash>.row{background:#ffe9a8!important}
+#mic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);align-self:center}
+#mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#mic[aria-pressed=true]{background:#d92d20;color:#fff}
 </style>
 </head>
 <body>
@@ -744,7 +747,7 @@ setInterval(() => { if (tab === "plan" && !ED && !document.hidden) renderPlan();
       <button type="button" class="lnk" id="kdel">Retirer la clé</button>
     </form>
     <div id="clog" aria-live="polite"></div>
-    <form id="cform"><input id="cin" placeholder="Ex. dîner à 20h30" enterkeyhint="send" autocomplete="off" aria-label="Ton message"><button class="btn" type="submit">OK</button></form>
+    <form id="cform"><button type="button" id="mic" aria-label="Parler" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="cin" placeholder="Ex. dîner à 20h30" enterkeyhint="send" autocomplete="off" aria-label="Ton message"><button class="btn" type="submit">OK</button></form>
   </div>`);
   const el = id => document.getElementById(id);
   const HELP = "Écris par exemple : « dîner à 20h30 », « décale de 15 min », « supprime la patinoire », « remplace la patinoire par l'arcade », « ajoute Junk à 22h » ou « annule ».";
@@ -894,15 +897,40 @@ setInterval(() => { if (tab === "plan" && !ED && !document.hidden) renderPlan();
     } finally { if (changed) remember(before); }
   }
 
+  /* La dictée écrit « 20 heures 30 » ou « midi » : on remet au format 20h30, sans point final. */
+  const spoken = t => t.replace(/\bminuit\b/gi, "0h00").replace(/\bmidi\b/gi, "12h00").replace(/(\d{1,2})\s*heures?(?:\s+et\s+(demie?|quart))?(?:\s*(\d{1,2}))?/gi, (m, h, f, mn) => h + "h" + (f ? (/quart/i.test(f) ? "15" : "30") : mn ? mn.padStart(2, "0") : "00")).replace(/[.!]+\s*$/, "").trim();
+
+  /* Micro : on touche, on parle, le message part tout seul à la fin de la phrase. */
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  const NOMIC = "Le micro ne marche pas ici. Touche le champ puis le micro du clavier, ou ouvre l'appli dans Safari.";
+  const micOn = v => { el("mic").setAttribute("aria-pressed", v); el("cin").placeholder = v ? "Je t'écoute…" : "Ex. dîner à 20h30"; };
+  el("mic").onclick = () => {
+    if (rec) return rec.stop();
+    if (!Rec) { el("cin").focus(); return say("a", NOMIC); }
+    const r = new Rec(); let heard = "", err = "";
+    r.lang = "fr-FR"; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { heard = [...e.results].map(x => x[0].transcript).join(""); el("cin").value = heard; };
+    r.onerror = e => { err = e.error; };
+    r.onend = () => {
+      rec = null; micOn(false);
+      const v = el("cin").value.trim();
+      if (heard && v && !busy && !el("chat").hidden) { el("cin").value = ""; send(v); }
+      else if (err === "not-allowed") say("a", "Autorise le micro pour cette page, ou utilise le micro du clavier.");
+      else if (err && err !== "no-speech" && err !== "aborted") say("a", NOMIC);
+    };
+    try { r.start(); rec = r; micOn(true); } catch (e) { say("a", NOMIC); }
+  };
+
   async function send(text) {
-    if (busy) return; busy = true; say("u", text); paint(getKey() ? "Je regarde…" : "…");
+    if (busy) return; busy = true; text = spoken(text); say("u", text); paint(getKey() ? "Je regarde…" : "…");
     let a;
     try { a = await (getKey() ? claude(text) : quick(text)); }
     catch (e) { a = e instanceof TypeError ? "Pas de connexion, réessaie." : e.message; }
     busy = false; say("a", a);
   }
   el("fab").onclick = () => open(true);
-  el("cclose").onclick = () => { el("kform").hidden = true; open(false); };
+  el("cclose").onclick = () => { el("kform").hidden = true; if (rec) rec.abort(); open(false); };
   el("cundo").onclick = () => { if (!busy) say("a", revert() ? "Dernière modification annulée." : "Rien à annuler."); };
   el("ckey").onclick = () => { el("kform").hidden = !el("kform").hidden; };
   el("kform").onsubmit = e => { e.preventDefault(); const k = el("kin").value.trim(); if (!k.startsWith("sk-ant-")) { say("a", "Une clé commence par sk-ant-."); return; } try { localStorage.setItem(KEY, k); } catch (er) {} el("kin").value = ""; el("kform").hidden = true; say("a", "Claude est activé sur ce téléphone."); };
