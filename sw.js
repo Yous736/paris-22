@@ -1,6 +1,6 @@
 /* Hors connexion : l'appli et les lieux sont gardés sur le téléphone. Pages et code : réseau d'abord, copie sinon.
    Les services externes passent sans être touchés (jamais de clé ni de réponse d'API ici) ; seules les tuiles et photos sont gardées, en nombre limité. */
-const V = 'paris-r1', IMG = 'paris-img', MAP = 'paris-map';
+const V = 'paris-r2', IMG = 'paris-img', MAP = 'paris-map';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'css/tokens.css', 'css/app.css', 'fonts/jost.woff2', 'fonts/geist.woff2', 'vendor/maplibre-gl.css', 'vendor/maplibre-gl.mjs', 'vendor/maplibre-gl-worker.mjs', 'vendor/morphdom.js',
   ...['main', 'core', 'dock', 'ui', 'util', 'hours', 'icons', 'plan', 'store', 'seed', 'data', 'services', 'compose', 'share', 'claude', 'map', 'views-main', 'views-outing', 'views-more'].map(n => `app/${n}.js`), ...['core', 'food', 'shop', 'quartiers', 'parkings', 'photos'].map(n => `data/${n}.json`), 'img/hero.jpg', 'img/champs.jpg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));

@@ -2,7 +2,7 @@
    Les anciennes données (paris28*, paris22*) sont reprises une fois et jamais effacées. */
 import { clone, uid, isLL, parseT, today } from './util.js';
 import { newOuting } from './plan.js';
-import { SEED28, SEED22 } from './seed.js';
+import { SEED28, SEED28B, SEED22 } from './seed.js';
 
 const KEY = 'paris.v2', SAFE = 'paris.v2.prev';
 export const HOME0 = { name: "Val d'Europe", ll: [48.8530, 2.7826] };
@@ -32,8 +32,8 @@ const merge = s => { const b = base(); return { ...b, ...s, profile: { ...b.prof
 
 export async function load() {
   let s = readLS(KEY); if (!valid(s)) s = await kv.get('state');
-  if (valid(s)) { S = merge(s); return; }
-  S = base(); migrate(); save(true);
+  if (valid(s)) { S = merge(s); if (soir28()) save(true); return; }
+  S = base(); migrate(); soir28(); save(true);
   try { navigator.storage?.persist?.(); } catch {}
 }
 /* Reprise du parcours de l'ancienne appli, avec ses modifications, ses étapes cochées et sa liste. */
@@ -52,6 +52,15 @@ function migrate() {
   S.outings.push(legacyOuting(SEED28, readLS('paris28plan'), readLS('paris28v1'), { id: 's28dec26', seed: 28, date: '2026-12-28', title: 'Soirée au Grand Palais', photo: 'https://etc8auxhgaiydu6q.public.blob.vercel-storage.com/events/grand-palais-des-glaces-2026-patinoire/detail.jpg', credit: 'Photo Fugace', people: 2,
     todo: [['t1', 'Appeler le Beef Club : certificat halal'], ['t2', 'Réserver la table pour 19h45'], ['t3', 'Acheter les billets de patinoire'], ['t4', 'Prendre des gants'], ['t5', 'Tickets de métro sur Île-de-France Mobilités']] }));
   S.outings.push(legacyOuting(SEED22, readLS('paris22plan'), readLS('paris22v2'), { id: 's22dec26', seed: 22, date: '2026-12-22', title: 'Illuminations des Champs', photo: 'img/champs.jpg', credit: 'Wikimedia Commons', people: 2 }));
+}
+
+/* Nouveau programme du 28, ajouté une seule fois. L'ancien reste dans les sorties, sans date. */
+function soir28() {
+  if (S.profile.soir28 || today() > '2026-12-28') return false; S.profile.soir28 = true;
+  const old = S.outings.find(o => o.id === 's28dec26'); if (old) { old.days.forEach(d => d.date = null); old.draft = true; old.title = 'Ancienne soirée (patinoire)'; }
+  S.outings.push(legacyOuting(SEED28B, null, null, { id: 's28soir', date: '2026-12-28', title: 'Fioko, Galeries et Beef Club', photo: 'img/hero.jpg', people: 2,
+    todo: [['t1', 'Appeler le Beef Club : table à 21h et certificat halal'], ['t2', 'Payer le stationnement jusqu\'à 20h (EasyPark)']] }));
+  return true;
 }
 
 /* ---------- Sorties : toute modification passe par ici et peut s'annuler ---------- */
