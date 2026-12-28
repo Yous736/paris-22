@@ -421,7 +421,7 @@ const linkBtns = l => l && l.length ? `<div class="btns">${l.map(([n, u]) => `<a
 function renderPlan() {
   const c = cur(), w = WX.hours.find(x => x.h === 18);
   const first = PLAN[0], last = PLAN[PLAN.length - 1];
-  let h = `<div class="hero"><img src="${BIG}" alt="Patineurs sous la verrière du Grand Palais"><span class="credit">Photo Fugace</span><div class="in"><h1>Ce soir à Paris</h1><p>Lundi 28 · ${first.t} – ${last.t} · ${w.t}°, presque tout à l'abri</p></div></div><div class="sheet">${liveCard(c)}`;
+  let h = `<div class="hero"><img src="${BIG}" alt="Patineurs sous la verrière du Grand Palais"><span class="credit">Photo Fugace</span><div class="in"><h1>Ce soir à Paris</h1><p>Lundi 28 · ${first.t} – ${last.t} · ${w.t}°, presque tout à l'abri</p></div></div><div class="sheet">${liveCard(c)}<a class="btn" style="display:flex;margin:0 4px 8px" href="https://claude.ai/artifact/HNm3JKqNpFtz25HNdV7HHd" target="_blank" rel="noopener">Modifier en parlant à Claude</a>`;
   PLAN.forEach(st => {
     const cls = [S.done[st.id] ? "done" : "", S.skip[st.id] ? "skip" : "", c && c.id === st.id ? "now" : "", S.open === st.id ? "open" : ""].join(" ");
     const nv = st._nav, facts = st.facts || [];
