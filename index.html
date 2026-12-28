@@ -270,6 +270,9 @@ body.chatting #v-plan{padding-bottom:65vh}
 #mic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);align-self:center}
 #mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #mic[aria-pressed=true]{background:#d92d20;color:#fff}
+#clog .opt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:none;align-self:stretch;text-align:left;padding:9px 12px;border-radius:14px;background:var(--bg);font-size:14.5px}
+#clog .opt b{display:block;color:var(--blue)}
+#clog .opt span{display:block;font-size:12.5px;opacity:.7}
 </style>
 </head>
 <body>
@@ -750,14 +753,14 @@ setInterval(() => { if (tab === "plan" && !ED && !document.hidden) renderPlan();
     <form id="cform"><button type="button" id="mic" aria-label="Parler" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="cin" placeholder="Ex. dîner à 20h30" enterkeyhint="send" autocomplete="off" aria-label="Ton message"><button class="btn" type="submit">OK</button></form>
   </div>`);
   const el = id => document.getElementById(id);
-  const HELP = "Écris par exemple : « dîner à 20h30 », « décale de 15 min », « supprime la patinoire », « remplace la patinoire par l'arcade », « ajoute Junk à 22h » ou « annule ».";
+  const HELP = "Écris par exemple : « dîner à 20h30 », « décale de 15 min », « supprime la patinoire », « autre chose à la place de la patinoire », « ajoute Junk à 22h » ou « annule ».";
   function paint(wait) {
     el("cmode").textContent = getKey() ? "Claude" : "Commandes rapides";
     const l = log.length ? log : [{ r: "a", t: getKey() ? "Dis-moi ce que tu veux changer." : HELP }];
-    el("clog").innerHTML = l.concat(wait ? [{ r: "a", t: wait }] : []).map(m => `<div class="m ${m.r}">${esc(m.t)}</div>`).join("");
+    el("clog").innerHTML = l.concat(wait ? [{ r: "a", t: wait }] : []).map(m => `<div class="m ${m.r}">${esc(m.t)}</div>` + (m.opts || []).map(o => `<button type="button" class="opt" data-pick="${esc(o.step)}" data-spot="${esc(o.spot)}"><b>${esc(o.label)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ""}</button>`).join("")).join("");
     el("clog").scrollTop = el("clog").scrollHeight;
   }
-  const say = (r, t) => { log = log.concat([{ r, t }]).slice(-24); write(LOG, log); paint(); };
+  const say = (r, t) => { log = log.concat([typeof t === "string" ? { r, t } : { r, t: t.t, opts: t.opts }]).slice(-24); write(LOG, log); paint(); };
   const open = v => { el("chat").hidden = !v; el("fab").hidden = v; document.body.classList.toggle("chatting", v); if (v) { go("plan"); paint(); } };
   const snapshot = () => JSON.stringify(PLAN, (k, v) => k[0] === "_" ? undefined : v);
   const remember = s => { undo = undo.concat([s]).slice(-10); write(UNDO, undo); };
@@ -812,12 +815,32 @@ setInterval(() => { if (tab === "plan" && !ED && !document.hidden) renderPlan();
     const p = d[0].display_name.split(", ");
     return { nom: d[0].name || txt, adresse: p.slice(d[0].name ? 1 : 0, 5).join(", "), latitude: +d[0].lat, longitude: +d[0].lon };
   }
+  /* « Autre chose » : on propose des lieux couverts à toucher. */
+  const ENDS = { vivienne: "21h30", choiseul: "19h00" };
+  function propose(t) {
+    const s = findStep(t);
+    if (!s) return "Tu veux changer quelle étape ? Par exemple « autre chose à la place de la patinoire ».";
+    const food = s.id === "beef" || /(resto|restaurant|manger|diner)/.test(t);
+    const list = SPOTS.filter(x => (food ? x.cat === "manger" : x.cat !== "manger") && !PLAN.some(p => p.name === x.name) && (!ENDS[x.id] || rank(s.t) < rank(ENDS[x.id])));
+    return { t: `À la place de « ${s.name} » (${s.t}), touche ton choix ou écris « remplace ${food ? "le dîner" : s.id === "glace" ? "la patinoire" : s.name} par » suivi d'un lieu.`,
+      opts: list.map(x => ({ step: s.id, spot: x.id, label: x.name, sub: x.sub })).concat([{ step: s.id, spot: "", label: "Retirer cette étape", sub: "" }]) };
+  }
+  function pick(id, spot) {
+    const before = snapshot();
+    try {
+      if (!spot) { const s = removeStep(id); remember(before); commit(); return say("a", `${s.name} supprimé.`); }
+      const x = SPOTS.find(z => z.id === spot), s = setStep(id, { nom: x.name, lieu_explorer: spot });
+      remember(before); commit(); flash(s.id); say("a", `C'est changé : ${s.name} à ${s.t}. ${s.sub}`);
+    } catch (e) { say("a", "Cette étape n'existe plus."); }
+  }
   const HOUR = /(\d{1,2}\s*[h:]\s*(?:\d{2})?)(?![a-z0-9])/i;
   async function quick(text) {
     const t = norm(text).replace(/[’']/g, " ").trim(), hm = HOUR.exec(text);
     if (/^(annule|annuler|reviens?)\b/.test(t)) return revert() ? "Dernière modification annulée." : "Rien à annuler.";
     const before = snapshot(), done = (msg, id) => { remember(before); commit(); if (id) flash(id); return msg; };
     let m;
+    const vague = /\b(autre chose|une? autre|d autres?|autre activite|autre resto|autre restaurant|propose|idees?|a la place)\b/.test(t) || (/\b(remplace|change)/.test(t) && !/\b(par|pour)\b/.test(t));
+    if (vague && !hm) return propose(t);
     if ((m = /\b(decale|retard|avance|retarde)\b.*?(\d{1,3})\s*(min|mn|minutes)?\b/.exec(t)) && !hm) {
       const n = (/\bavance/.test(t) ? -1 : 1) * +m[2], s = findStep(t) || cur() || PLAN[0];
       shiftFrom(s.id, n); return done(`${s.name} et la suite ${n > 0 ? "reculés" : "avancés"} de ${Math.abs(n)} min.`, s.id);
@@ -929,6 +952,7 @@ setInterval(() => { if (tab === "plan" && !ED && !document.hidden) renderPlan();
     catch (e) { a = e instanceof TypeError ? "Pas de connexion, réessaie." : e.message; }
     busy = false; say("a", a);
   }
+  el("clog").onclick = e => { const b = e.target.closest("[data-pick]"); if (b && !busy) pick(b.dataset.pick, b.dataset.spot); };
   el("fab").onclick = () => open(true);
   el("cclose").onclick = () => { el("kform").hidden = true; if (rec) rec.abort(); open(false); };
   el("cundo").onclick = () => { if (!busy) say("a", revert() ? "Dernière modification annulée." : "Rien à annuler."); };

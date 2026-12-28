@@ -1,4 +1,4 @@
-const C='paris-v5';
+const C='paris-v6';
 const IMG=['chik','junk','choiseul'];
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png',...IMG.map(n=>'img/'+n+'.jpg')];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
