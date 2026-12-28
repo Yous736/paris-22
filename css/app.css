@@ -45,7 +45,7 @@ section,.sec{margin-top:32px}.head{display:flex;align-items:flex-end;justify-con
 .pic .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3)}
 .pc{width:226px}.pc .pic{height:160px}.pc.tall{width:250px}.pc.tall .pic{height:300px;border-radius:var(--r-l)}.pc .rb{z-index:2;position:absolute;right:8px;top:8px;width:40px;height:40px;background:rgba(255,255,255,.92);color:#141822}.pc b{display:block;font-weight:600;font-size:16px;line-height:1.25;margin-top:10px}.pc .rowf{margin-top:5px;gap:7px;font-size:13.5px;color:var(--ink-2)}
 .pc .tap{display:block;width:100%}.pwrap{position:relative}
-.on{color:var(--blue)!important}
+.rb.on{color:var(--blue)}
 
 /* Listes : lignes nettes plutôt que des cartes partout */
 .list{background:var(--surface);border-radius:var(--r-m);box-shadow:var(--shadow);overflow:hidden}

@@ -31,7 +31,7 @@ document.addEventListener('error', e => { const t = e.target; if (t.tagName === 
 
 /* ---------- Feuilles ---------- */
 const stack = []; let lastFocus = null, closing = 0;
-export function sheet(fn, o = {}) { if (!stack.length) lastFocus = document.activeElement; if (o.replace) stack.pop(); stack.push({ fn, ...o }); clearTimeout(closing); drawSheet(true); $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); $('#view').inert = true; $('#dock').inert = true; if (!o.replace) setTimeout(() => $('#sheet .sc')?.focus({ preventScroll: true }), 50); }
+export function sheet(fn, o = {}) { if (!stack.length) lastFocus = document.activeElement; if (o.replace) stack.pop(); stack.push({ fn, ...o }); clearTimeout(closing); $('#toast').classList.remove('on'); drawSheet(true); $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); $('#view').inert = true; $('#dock').inert = true; if (!o.replace) setTimeout(() => $('#sheet .sc')?.focus({ preventScroll: true }), 50); }
 export function drawSheet(fresh) { const s = stack[stack.length - 1]; if (!s) return; const box = $('#sheet .sc'), y = box.scrollTop, c = s.fn(); if (c === null) return close(); if (fresh) { box.innerHTML = String(c); box.scrollTop = 0; } else { morph(box, c); box.scrollTop = y; } s.mount?.(box, fresh); }
 export function close(all) { const s = stack.pop(); s?.onClose?.(); if (all) stack.length = 0; if (stack.length) return drawSheet(true); $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); $('#view').inert = false; $('#dock').inert = false; closing = setTimeout(() => { if (!stack.length) $('#sheet .sc').innerHTML = ''; }, 420); lastFocus?.focus?.({ preventScroll: true }); }
 export const sheetOpen = () => stack.length > 0;

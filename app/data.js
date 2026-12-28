@@ -12,7 +12,7 @@ const CUIS = { french: 'française', italian: 'italienne', japanese: 'japonaise'
 export const cuisine = k => k ? k.split(';').map(x => CUIS[x.trim()]).filter(Boolean).slice(0, 2).join(', ') : '';
 /* Une ligne de description factuelle, jamais inventée. */
 export const describe = p => {
-  if (p.sub) return p.sub; if (p.d) return (p.d[0].toUpperCase() + p.d.slice(1)).replace(/,? (à|de|dans|situé à|situé dans) Paris(, (en )?France)?$/i, ''); const c = cuisine(p.k);
+  if (p.sub) return p.sub; if (p.d) return (p.d[0].toUpperCase() + p.d.slice(1)).replace(/,?\s*(située?s?\s+)?(à|de|dans|en)\s+(l'\S+\s+de\s+)?Paris(,? (en )?France)?$/i, ''); const c = cuisine(p.k);
   if (p.c === 'resto') return c ? (/^(burg|piz|sus|keb|cof|san|pou|poi|crê|gri|ram|gla|thé|nou|bar|tap|bru|des|bub|gât|don|cou|bis|pât|sal|pok|pet|bag|tac)/.test(c) ? c[0].toUpperCase() + c.slice(1) : `Cuisine ${c}`) : SUB[p.s] || 'Restaurant'; return SUB[p.s] || (CATS[p.c] || CATS.lieu).one;
 };
 export const quartier = p => Q[p.q] || ''; export const where = p => p.ar ? `${quartier(p) ? quartier(p) + ', ' : ''}${arrName(p.ar)}` : '';
@@ -39,7 +39,7 @@ export const isLoading = cat => cat && cat !== 'all' && cat !== 'parking' && !se
 export const place = id => byId.get(id) || S.places[id] || S.favs[id]?.p || S.log[id]?.p || null;
 
 /* ---------- Recherche locale : nom, puis catégorie, cuisine, quartier ---------- */
-export function search(q, { limit = 30, near = null } = {}) {
+export function search(q, { limit = 30, near = null, zone = 0 } = {}) {
   const w = norm(q).split(/\s+/).filter(Boolean); if (!w.length) return []; need('food'); need('shop');
   const full = w.join(' '), res = [];
   const score = p => {
@@ -48,6 +48,8 @@ export function search(q, { limit = 30, near = null } = {}) {
     if (!s) return 0; s += Math.min(18, (p.sl || 0) / 4) + (p.o ? 1.5 : 0); if (near) s -= Math.min(14, hav(near, p.ll) / 500); return s;
   };
   for (const p of [...Object.values(S.places), ...PARKINGS, ...all()]) { if (!isLL(p.ll)) continue; const s = score(p); if (s > 0) res.push([s, p]); }
+  /* « sushi opéra » : le quartier connu devient une zone, le reste une recherche. */
+  if (!res.length && !zone) for (const z of ZONES) { const k = z.k.find(k => new RegExp(`(^|\\s)${k}(\\s|$)`).test(full)); if (k) { const rest = full.replace(new RegExp(`(^|\\s)${k}(?=\\s|$)`), ' ').replace(/\b(a|au|aux|pres|de|du|vers|le|la|les)\b/g, ' ').trim(); return rest ? search(rest, { limit: 400, near: z.ll, zone: 1 }).filter(p => hav(p.ll, z.ll) < z.r * 1.3).slice(0, limit) : byDist(all().filter(p => p.im), z.ll).slice(0, limit); } }
   return res.sort((a, b) => b[0] - a[0]).slice(0, limit).map(x => x[1]);
 }
 /* ---------- Filtres d'Explorer et de la carte ---------- */

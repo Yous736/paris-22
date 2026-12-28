@@ -12,7 +12,7 @@ const MOODS = [
   ['culture', /musee|expo|culture|monument|histoire|visite|\bart\b/], ['balade', /balade|promen|marcher|parc|jardin|passage|\bvue\b|flaner|photo/], ['shop', /shopping|boutique|magasin|acheter|smiski|deco|mobilier/],
   ['cafe', /cafe|gouter|patisserie|dessert|coffee|brunch|glace\b|chocolat/], ['resto', /resto|restaurant|manger|dejeuner|diner|burger|entrecote/], ['jeu', /jeu|arcade|bowling|escape|patin|amus|fun/]
 ];
-const spoken = t => t.replace(/\bminuit\b/gi, '0h00').replace(/\bmidi\b/gi, '12h00').replace(/(\d{1,2})\s*heures?(?:\s+et\s+(demie?|quart))?(?:\s*(\d{1,2})\b)?/gi, (m, h, f, mn) => h + 'h' + (f ? (/quart/i.test(f) ? '15' : '30') : mn ? mn.padStart(2, '0') : '00')).replace(/[.!]+\s*$/, '').trim();
+const spoken = t => t.replace(/\bminuit\b/gi, '0h00').replace(/(apr[èe]s[- ])?\bmidi\b/gi, (m, a) => a ? m : '12h00').replace(/(\d{1,2})\s*heures?(?:\s+et\s+(demie?|quart))?(?:\s*(\d{1,2})\b)?/gi, (m, h, f, mn) => h + 'h' + (f ? (/quart/i.test(f) ? '15' : '30') : mn ? mn.padStart(2, '0') : '00')).replace(/[.!]+\s*$/, '').trim();
 export const clean = spoken;
 
 export function parseDate(t, ref = today()) {
@@ -48,17 +48,19 @@ export function rankParkings(ll, min, prof, { sort = 'mix', max = 1800 } = {}) {
 const h32 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
 const durOf = p => p.s === 'monument' ? 25 : p.s === 'passage' || p.s === 'viewpoint' ? 20 : p.s === 'cinema' || p.s === 'theatre' ? 120 : p.s === 'gallery' ? 30 : (CATS[p.c] || CATS.lieu).dur;
 
+const isChurch = p => /^(eglise|chapelle|cathedrale|basilique|temple|paroisse|synagogue|mosquee)/.test(p.key || norm(p.n)), CHAIN = /^(starbucks|mcdonald|columbus|pret a manger|paul$|brioche doree|costa|kfc|burger king|quick|subway|five guys|class'croute|la croissanterie|domino)/;
 /* Le meilleur lieu d'un type, autour d'un point, à une heure donnée. */
 export function pick(c, at, ll, ctx) {
   const { iso, used, seed = 0, halal, indoor, dark, center, radius, cheap } = ctx; let best = null, top = -1e9;
   for (const p of D.all(c)) {
     if (used.has(p.id) || Math.abs(p.ll[0] - center[0]) > .02) continue; const dc = hav(p.ll, center); if (dc > radius * 1.25) continue;
     if (c === 'culture' && ['cinema', 'theatre'].includes(p.s) && !ctx.shows) continue; if (c === 'cafe' && p.s === 'bakery') continue; if (c === 'shop' && ctx.shopSub && !ctx.shopSub.has(p.s)) continue;
-    if (indoor && (c === 'culture' || c === 'balade') && !INDOOR.has(p.s)) continue; if (dark && (p.s === 'park' || p.s === 'garden') && !p.o) continue;
+    if (indoor && (c === 'culture' || c === 'balade') && !INDOOR.has(p.s)) continue; if (dark && (p.s === 'park' || p.s === 'garden')) continue;
     const dur = durOf(p), o = openAt(p.o, iso, at); if (o && (!o.open || o.until < at + Math.min(dur, 40))) continue;
     if (c === 'resto' && p.s === 'fast_food' && !ctx.fast) continue; if (c === 'resto' && halal && ctx.strictHalal && !p.h) continue;
+    const church = isChurch(p); if (dark && church) continue;
     let s = -hav(p.ll, ll) / 55 + Math.min(34, (p.sl || 0) * .9) + (p.im ? 6 : 0) + (p.w ? 4 : 0) + (o ? 7 : c === 'balade' || p.s === 'monument' ? 2 : -9) + h32(p.id + seed) * (seed ? 26 : 9);
-    if (cheap && !p.free && c === 'culture' && p.s !== 'monument') s -= 14; if (p.t && !indoor && c === 'cafe') s += 2; if (ctx.word && (p.key || '').includes(ctx.word)) s += 60; if (s > top) { top = s; best = p; }
+    if (cheap && !p.free && c === 'culture' && p.s !== 'monument') s -= 14; if (p.t && !indoor && c === 'cafe') s += 2; s -= 16 * (ctx.kinds?.[p.s] || 0) + (church ? 8 + 30 * (ctx.kinds?.church || 0) : 0); if (ctx.museum && p.s === 'museum') s += 34; if (CHAIN.test(p.key || '')) s -= 45; if (ctx.word && (p.key || '').includes(ctx.word)) s += 60; if (s > top) { top = s; best = p; }
   }
   return best;
 }
@@ -70,10 +72,10 @@ export async function compose(w, prof, seed = 0) {
   if (wet && !w.indoor) notes.push('Pluie probable : je privilégie les lieux couverts.'); if (wet === null) notes.push("La météo n'est pas encore connue pour cette date.");
   let moods = w.moods.filter(m => m !== 'resto' && m !== 'cafe'); if (!moods.length) moods = indoor ? ['culture', 'balade'] : ['balade', 'culture'];
   const wantCafe = w.moods.includes('cafe') || !w.moods.length, wantResto = w.moods.includes('resto') || !w.moods.length || end - start > 240, set = N.weather().data?.days[iso]?.set, sunset = set ? parseT(set) : 1080;
-  const ctx = { iso, used: new Set(), seed, halal: w.halal, strictHalal: w.halal, indoor, center: zone.ll, radius: zone.r, cheap: w.cheap };
+  const ctx = { iso, used: new Set(), seed, halal: w.halal, strictHalal: w.halal, indoor, center: zone.ll, radius: zone.r, cheap: w.cheap, kinds: {}, museum: /musee/.test(norm(w.text)) }, maxP = Math.min(7, Math.max(2, Math.round((end - start) / 65)));
   const mode = w.mode || 'car', people = w.people || prof.people, steps = []; let pos = zone.ll, t = start, i = 0, meals = 0, cafe = false, lastRest = null;
   if (mode === 'car') { const r = rankParkings(zone.ll, end - start, prof); const b = r[0]; if (b) { steps.push(stepFromPlace(b.p, { t: start, dur: 5, sub: b.p.op })); pos = b.p.ll; t += 5; } else notes.push('Pas de parking public référencé tout près : à choisir dans Mobilité.'); }
-  while (t < end - 20 && steps.length < 9) {
+  while (t < end - 20 && ctx.used.size < maxP) {
     const lunch = t >= 705 && t <= 825 && meals < 1, dinner = t >= 1125 && t <= 1275 && lastRest !== 'd'; let c = null;
     if (wantResto && (lunch || dinner)) c = 'resto'; else if (wantCafe && !cafe && t >= (start > 1140 ? 1260 : 900) && t < 1320 && steps.length > 1) c = 'cafe'; else c = moods[i++ % moods.length];
     let p = null, e = null;
@@ -81,7 +83,8 @@ export async function compose(w, prof, seed = 0) {
     else { ctx.dark = t > sunset - 20; p = pick(c, t + 8, pos, ctx); if (c === 'cafe') cafe = true; }
     if (!p && c !== 'resto' && c !== 'cafe') for (const alt of ['culture', 'balade', 'jeu', 'cafe']) { p = pick(alt, t + 8, pos, ctx); if (p) break; }
     if (!p) { if (c === 'resto' || c === 'cafe') continue; break; }
-    ctx.used.add(p.id); const st = stepFromPlace(p, { dur: durOf(p), sub: D.describe(p), ...e }); steps.push(st); const go = Math.max(2, Math.round(hav(pos, p.ll) * 1.3 / 75)); t += go + st.dur; pos = p.ll;
+    if (t + Math.min(durOf(p), 60) > end + 25 && ctx.used.size > 1) break;
+    ctx.used.add(p.id); ctx.kinds[p.s] = (ctx.kinds[p.s] || 0) + 1; if (isChurch(p)) ctx.kinds.church = (ctx.kinds.church || 0) + 1; const st = stepFromPlace(p, { dur: durOf(p), sub: D.describe(p), ...e }); steps.push(st); const go = Math.max(2, Math.round(hav(pos, p.ll) * 1.3 / 75)); t += go + st.dur + (c === 'resto' || c === 'cafe' ? 0 : 8); pos = p.ll;
   }
   if (mode === 'car' && steps[0]?.kind === 'parking') steps.push({ ...clone(steps[0]), id: uid('e'), kind: 'retour', name: 'Retour à la voiture', sub: steps[0].name, t: null, dur: 5, pid: undefined, cat: 'lieu', o: null });
   const o = newOuting({ title: `${zone.n}, ${iso === today() ? (start >= 1080 ? 'ce soir' : "aujourd'hui") : fmtDay(iso)}`, date: iso, home: prof.home.ll, mode, people, draft: false, days: [{ date: iso, start, steps }], budgetMax: w.budget || null });
@@ -110,7 +113,7 @@ export async function command(text, o, di, prof) {
   if (/\b(optimise|meilleur ordre|reorganise|raccourci)/.test(t)) return { act: 'optimize' };
   const vague = /\b(autre chose|une? autre|d autres?|propose|idees?|a la place)\b/.test(t) || (/\b(remplace|change)\b/.test(t) && !/\b(par|pour)\b/.test(t));
   if (vague && !hm) { const s = findStep(S.filter(x => x.kind === 'place'), t); if (!s) return S.some(x => x.kind === 'place') && /place|remplace|change|autre/.test(t) ? { msg: 'Quelle étape veux-tu changer ? Par exemple « autre chose à la place du musée ».' } : null; return { swap: s.id, msg: `À la place de ${s.name}, vers ${fmtT(atOf(s))} :`, opts: alternatives(s, atOf(s), o.days[di].date, S, prof) }; }
-  if ((m = /\b(decale|retard|avance|retarde)\b.*?(\d{1,3})\s*(h\b|min|mn|minutes)?/.exec(t)) && !(hm && !/^\d+\s*h$/.test(hm[1].trim()))) { const n = (/\bavance/.test(t) ? -1 : 1) * +m[2] * (m[3] === 'h' ? 60 : 1), s = findStep(S, t.replace(m[0], ' ')) || S.find(x => !x.done && !x.skip) || S[0]; return s && { msg: `${s.name} et la suite ${n > 0 ? 'reculés' : 'avancés'} de ${fmtDur(Math.abs(n))}.`, flash: s.id, fn: x => shift(x, di, s.id, n, atOf(s)) }; }
+  if ((m = /\b(decale|retard|avance|retarde)\b.*?(\d{1,3})\s*(h\b|min|mn|minutes)?/.exec(t) || /()(\d{1,3})\s*(h\b|min\w*|mn)\s*(?:de|en)\s*(?:retard|avance)\b/.exec(t)) && !(hm && !/^\d+\s*h$/.test(hm[1].trim()))) { const n = (/\bavance/.test(t) ? -1 : 1) * +m[2] * (m[3] === 'h' ? 60 : 1), s = findStep(S, t.replace(m[0], ' ')) || S.find(x => !x.done && !x.skip) || S[0]; return s && { msg: `${s.name} et la suite ${n > 0 ? 'reculés' : 'avancés'} de ${fmtDur(Math.abs(n))}.`, flash: s.id, fn: x => shift(x, di, s.id, n, atOf(s)) }; }
   if (/^(supprime|enleve|retire|vire|annule)\b/.test(t)) { const s = findStep(S, t); return s ? { msg: `${s.name} retiré.`, fn: x => { x.days[di].steps = st0(x).filter(y => y.id !== s.id); } } : { msg: 'Je ne trouve pas cette étape dans la sortie.' }; }
   if ((m = /^\s*(?:remplace|change)\s+(.+?)\s+(?:par|pour)\s+(.+)$/i.exec(spoken(text)))) { const s = findStep(S, m[1]); if (!s) return { msg: "Je ne trouve pas l'étape à remplacer." }; if (parseT(m[2]) != null) return { msg: `${s.name} à ${fmtT(parseT(m[2]))}.`, flash: s.id, fn: x => { find(x, s).t = late(parseT(m[2]), sch.start); } }; const p = await findPlace(m[2], s.ll); return p ? { msg: `${s.name} remplacé par ${p.n}.`, flash: s.id, fn: x => swap(find(x, s), p) } : { msg: `Je ne trouve pas « ${m[2]} » à Paris. Essaie avec l'adresse.` }; }
   if (/^(ajoute|rajoute)\b/.test(t)) { const q = spoken(text).replace(/^\s*r?ajoute[rz]?\s+/i, '').replace(hm ? hm[0] : '\0', '').replace(/\s+(à|a|vers)\s*$/i, '').replace(/^(un|une|le|la|les|du|des)\s+/i, '').trim(), at = hm ? late(parseT(hm[1]), sch.start) : null, last = [...S].reverse().find(x => x.ll && x.kind !== 'retour'); const cat = Object.entries(ALIAS).find(([k]) => norm(q) === k); const p = cat ? pick(cat[1][0], at ?? sch.end ?? 900, last?.ll || D.ZONES[0].ll, { iso: o.days[di].date || today(), used: new Set(S.map(x => x.pid)), halal: prof.halal, strictHalal: prof.halal, center: last?.ll || D.ZONES[0].ll, radius: 1200 }) : await findPlace(q, last?.ll); if (!p) return { msg: `Je ne trouve pas « ${q} » à Paris. Essaie avec l'adresse.` }; const s = stepFromPlace(p, { t: at, sub: D.describe(p) }); return { msg: `${p.n} ajouté${at != null ? ' à ' + fmtT(at) : ''}.`, flash: s.id, fn: x => insert(x, di, s, prof) }; }
