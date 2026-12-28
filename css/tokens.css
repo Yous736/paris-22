@@ -5,7 +5,7 @@
   --ground:#f4f4f2;--surface:#fff;--surface-2:#ecedec;--ink:#141822;--ink-2:#565d6b;--ink-3:#666d7b;--line:rgba(20,24,34,.1);--fill:rgba(20,24,34,.06);
   --blue:#0b49d1;--blue-press:#083aa8;--on-blue:#fff;--blue-soft:#e3ebfc;--blue-ink:#0b3fb4;
   --plaque:#123a8c;--plaque-ink:#fff;--warn:#8f4a00;--warn-soft:#fbeedb;--bad:#b3261e;--bad-soft:#fbe7e5;
-  --glass:rgba(252,252,251,.74);--glass-solid:#fbfbfa;--rim:rgba(255,255,255,.95);--rim-2:rgba(255,255,255,.35);--edge:rgba(20,24,34,.07);
+  --glass:rgba(252,252,251,.84);--glass-solid:#fbfbfa;--rim:rgba(255,255,255,.95);--rim-2:rgba(255,255,255,.35);--edge:rgba(20,24,34,.07);
   --shadow:0 1px 2px rgba(20,28,50,.05),0 6px 18px rgba(20,28,50,.06);--shadow-up:0 2px 6px rgba(20,28,50,.08),0 14px 36px rgba(20,28,50,.16);
   --blur:blur(26px) saturate(185%);
   --display:Jost,Futura,"Century Gothic",sans-serif;--text:-apple-system,BlinkMacSystemFont,"SF Pro Text",Geist,"Segoe UI",system-ui,sans-serif;
@@ -16,7 +16,7 @@
 :root[data-theme=dark]{
   --ground:#0f1218;--surface:#1a1e27;--surface-2:#252a35;--ink:#f1f3f7;--ink-2:#a9b0be;--ink-3:#868e9e;--line:rgba(255,255,255,.1);--fill:rgba(255,255,255,.08);
   --blue:#3467e6;--blue-press:#2856cb;--on-blue:#fff;--blue-soft:#1d2b4d;--blue-ink:#a5c1ff;--plaque:#23489f;--warn:#ffc27a;--warn-soft:#3a2b17;--bad:#ff9d95;--bad-soft:#40201e;
-  --glass:rgba(30,35,46,.72);--glass-solid:#1f2430;--rim:rgba(255,255,255,.3);--rim-2:rgba(255,255,255,.06);--edge:rgba(0,0,0,.4);
+  --glass:rgba(30,35,46,.84);--glass-solid:#1f2430;--rim:rgba(255,255,255,.3);--rim-2:rgba(255,255,255,.06);--edge:rgba(0,0,0,.4);
   --shadow:0 1px 2px rgba(0,0,0,.3);--shadow-up:0 14px 40px rgba(0,0,0,.5);color-scheme:dark
 }
 @media (prefers-contrast:more){:root{--ink-2:#3c424e;--ink-3:#4c5360;--line:rgba(20,24,34,.35)}:root[data-theme=dark]{--ink-2:#d5dae4;--ink-3:#c0c7d4;--line:rgba(255,255,255,.35)}}
